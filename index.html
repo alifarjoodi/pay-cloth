@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>تسویه حساب | فروشگاه پوشاک</title>
+  <meta name="description" content="فرم تسویه حساب — اطلاعات شخصی و اطلاعات ارسال را برای تکمیل خرید وارد کنید.">
+  <meta name="theme-color" content="#0e1827">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23484bdc'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+
+  <link rel="preload" href="assets/fonts/Vazirmatn-VF.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+
+  <script>
+    // انیمیشن ورود فقط وقتی اجرا می‌شود که جاوااسکریپت فعال باشد و کاربر «کاهش حرکت» نخواسته باشد.
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('js-anim');
+    }
+  </script>
+</head>
+<body>
+  <main class="checkout">
+
+    <header class="checkout__header">
+      <h1 class="checkout__title" data-anim>تسویه حساب</h1>
+      <p class="checkout__subtitle" data-anim>لطفاً اطلاعات خود را برای تکمیل خرید وارد کنید.</p>
+    </header>
+
+    <!-- نوار مراحل: مثل طرح، از چپ شروع می‌شود -->
+    <nav class="stepper" aria-label="مراحل خرید">
+      <div class="stepper__track" aria-hidden="true" data-anim>
+        <span class="stepper__progress"></span>
+      </div>
+      <ol class="stepper__list">
+        <li class="stepper__step is-done" data-step="1">
+          <span class="stepper__dot" data-anim>1</span>
+          <span class="stepper__label" data-anim>سبد خرید</span>
+        </li>
+        <li class="stepper__step is-current" data-step="2" aria-current="step">
+          <span class="stepper__dot" data-anim>2</span>
+          <span class="stepper__label" data-anim>اطلاعات</span>
+        </li>
+        <li class="stepper__step is-upcoming" data-step="3">
+          <span class="stepper__dot" data-anim>3</span>
+          <span class="stepper__label" data-anim>پرداخت</span>
+        </li>
+        <li class="stepper__step is-upcoming" data-step="4">
+          <span class="stepper__dot" data-anim>4</span>
+          <span class="stepper__label" data-anim>تأیید</span>
+        </li>
+      </ol>
+    </nav>
+
+    <form class="checkout__form" id="checkout-form" novalidate>
+
+      <!-- مرحله ۲: اطلاعات -->
+      <section class="step-panel" data-step="2" aria-labelledby="personal-title">
+        <div class="card" data-slot="card" data-anim>
+          <div class="card-header" data-slot="card-header">
+            <h2 class="card-title" id="personal-title" data-slot="card-title">اطلاعات شخصی</h2>
+          </div>
+          <div class="card-content" data-slot="card-content">
+            <div class="field" data-anim>
+              <label class="label" for="firstName" data-slot="label">نام</label>
+              <input class="input" id="firstName" name="firstName" type="text" placeholder="نام را وارد کنید" autocomplete="given-name" data-slot="input" required>
+              <p class="field-error" id="firstName-error" role="alert"></p>
+            </div>
+            <div class="field" data-anim>
+              <label class="label" for="lastName" data-slot="label">نام خانوادگی</label>
+              <input class="input" id="lastName" name="lastName" type="text" placeholder="نام خانوادگی را وارد کنید" autocomplete="family-name" data-slot="input" required>
+              <p class="field-error" id="lastName-error" role="alert"></p>
+            </div>
+            <div class="field" data-anim>
+              <label class="label" for="nationalId" data-slot="label">کد ملی</label>
+              <input class="input" id="nationalId" name="nationalId" type="text" inputmode="numeric" maxlength="10" placeholder="کد ملی را وارد کنید" autocomplete="off" data-numeric data-slot="input" required>
+              <p class="field-error" id="nationalId-error" role="alert"></p>
+            </div>
+            <div class="field" data-anim>
+              <label class="label" for="phone" data-slot="label">شماره تلفن</label>
+              <input class="input" id="phone" name="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="شماره تلفن را وارد کنید" autocomplete="tel" data-numeric data-slot="input" required>
+              <p class="field-error" id="phone-error" role="alert"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" data-slot="card" data-anim>
+          <div class="card-header" data-slot="card-header">
+            <h2 class="card-title" id="shipping-title" data-slot="card-title">اطلاعات ارسال</h2>
+          </div>
+          <div class="card-content" data-slot="card-content">
+            <div class="field" data-anim>
+              <label class="label" for="province" data-slot="label">استان</label>
+              <input class="input" id="province" name="province" type="text" placeholder="استان را وارد کنید" autocomplete="address-level1" data-slot="input" required>
+              <p class="field-error" id="province-error" role="alert"></p>
+            </div>
+            <div class="field" data-anim>
+              <label class="label" for="city" data-slot="label">شهر</label>
+              <input class="input" id="city" name="city" type="text" placeholder="شهر را وارد کنید" autocomplete="address-level2" data-slot="input" required>
+              <p class="field-error" id="city-error" role="alert"></p>
+            </div>
+            <div class="field" data-anim>
+              <label class="label" for="address" data-slot="label">آدرس</label>
+              <input class="input" id="address" name="address" type="text" placeholder="آدرس را وارد کنید" autocomplete="street-address" data-slot="input" required>
+              <p class="field-error" id="address-error" role="alert"></p>
+            </div>
+            <div class="field" data-anim>
+              <label class="label" for="postalCode" data-slot="label">کد پستی</label>
+              <input class="input" id="postalCode" name="postalCode" type="text" inputmode="numeric" maxlength="10" placeholder="کد پستی را وارد کنید" autocomplete="postal-code" data-numeric data-slot="input" required>
+              <p class="field-error" id="postalCode-error" role="alert"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="button button--primary" type="submit" id="continue-btn" data-loading-text="در حال بررسی…" data-anim>
+            <span class="button__sheen" aria-hidden="true"></span>
+            <span class="button__spinner" aria-hidden="true"></span>
+            <span class="button__label">ادامه</span>
+          </button>
+          <noscript>
+            <p class="noscript">برای ادامهٔ خرید، جاوااسکریپت مرورگر را فعال کنید.</p>
+          </noscript>
+        </div>
+      </section>
+
+      <!-- مرحله ۳: پرداخت -->
+      <section class="step-panel" data-step="3" aria-labelledby="summary-title" hidden>
+        <div class="card" data-slot="card">
+          <div class="card-header" data-slot="card-header">
+            <h2 class="card-title" id="summary-title" data-slot="card-title">خلاصه اطلاعات</h2>
+          </div>
+          <div class="card-content" data-slot="card-content">
+            <dl class="summary">
+              <div class="summary__row">
+                <dt>نام و نام خانوادگی</dt>
+                <dd data-summary="fullName">—</dd>
+              </div>
+              <div class="summary__row">
+                <dt>شماره تلفن</dt>
+                <dd data-summary="phone" dir="ltr">—</dd>
+              </div>
+              <div class="summary__row">
+                <dt>نشانی</dt>
+                <dd data-summary="address">—</dd>
+              </div>
+              <div class="summary__row">
+                <dt>کد پستی</dt>
+                <dd data-summary="postalCode" dir="ltr">—</dd>
+              </div>
+              <div class="summary__row summary__row--total">
+                <dt>مبلغ قابل پرداخت</dt>
+                <dd>۱٬۴۸۰٬۰۰۰ تومان</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="card" data-slot="card">
+          <div class="card-header" data-slot="card-header">
+            <h2 class="card-title" id="payment-title" data-slot="card-title">روش پرداخت</h2>
+          </div>
+          <div class="card-content" data-slot="card-content">
+            <fieldset class="pay-methods">
+              <legend class="sr-only">روش پرداخت را انتخاب کنید</legend>
+              <label class="radio-card is-selected">
+                <input type="radio" name="payMethod" value="online" checked>
+                <span class="radio-card__body">
+                  <span class="radio-card__title">پرداخت اینترنتی</span>
+                  <span class="radio-card__desc">انتقال به درگاه امن بانکی</span>
+                </span>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="payMethod" value="cod">
+                <span class="radio-card__body">
+                  <span class="radio-card__title">پرداخت در محل</span>
+                  <span class="radio-card__desc">نقدی یا کارت‌خوان هنگام تحویل</span>
+                </span>
+              </label>
+            </fieldset>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="button button--primary" type="button" id="pay-btn" data-loading-text="در حال پرداخت…">
+            <span class="button__sheen" aria-hidden="true"></span>
+            <span class="button__spinner" aria-hidden="true"></span>
+            <span class="button__label">پرداخت و ثبت سفارش</span>
+          </button>
+          <button class="button button--outline" type="button" data-back>بازگشت</button>
+        </div>
+      </section>
+
+      <!-- مرحله ۴: تأیید -->
+      <section class="step-panel" data-step="4" aria-labelledby="success-title" hidden>
+        <div class="card" data-slot="card">
+          <div class="card-content card-content--center" data-slot="card-content">
+            <div class="success">
+              <div class="success__icon" aria-hidden="true">
+                <svg viewBox="0 0 52 52" focusable="false">
+                  <circle class="success__circle" cx="26" cy="26" r="24" />
+                  <path class="success__check" d="M14.5 27.5l7.5 7.5 15.5-17" />
+                </svg>
+              </div>
+              <h2 class="success__title" id="success-title">سفارش شما با موفقیت ثبت شد</h2>
+              <p class="success__text">از خرید شما سپاسگزاریم. سفارش پس از پردازش، به نشانی ثبت‌شده ارسال می‌شود.</p>
+            </div>
+            <dl class="summary">
+              <div class="summary__row">
+                <dt>شماره سفارش</dt>
+                <dd id="order-number" dir="ltr">—</dd>
+              </div>
+              <div class="summary__row">
+                <dt>روش پرداخت</dt>
+                <dd id="order-method">—</dd>
+              </div>
+              <div class="summary__row summary__row--total">
+                <dt>مبلغ</dt>
+                <dd>۱٬۴۸۰٬۰۰۰ تومان</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="button button--primary" type="button" id="restart-btn">
+            <span class="button__sheen" aria-hidden="true"></span>
+            <span class="button__label">شروع دوباره</span>
+          </button>
+        </div>
+      </section>
+
+    </form>
+
+    <p class="sr-only" id="step-live" aria-live="polite"></p>
+  </main>
+
+  <script src="vendor/gsap.min.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
