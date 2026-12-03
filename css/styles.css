@@ -240,6 +240,7 @@ input {
    کامپوننت Card
    ------------------------------------------------------------------ */
 .card {
+  position: relative;
   background-color: var(--card);
   color: var(--card-foreground);
   border: 1px solid var(--border);
@@ -276,6 +277,7 @@ input {
    کامپوننت‌های Label و Input
    ------------------------------------------------------------------ */
 .field {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -342,6 +344,135 @@ input {
 
 .field-error:empty {
   display: none;
+}
+
+/* ------------------------------------------------------------------
+   کامپوننت Combobox — پیشنهاد استان و شهر
+   ------------------------------------------------------------------ */
+/* فهرست بازشو باید روی فیلدهای بعدی و دکمهٔ ادامه بیفتد */
+.field.has-suggestions,
+.card.has-suggestions {
+  z-index: 30;
+}
+
+.combo {
+  position: relative;
+}
+
+/* نشانهٔ فهرست بازشو در سمت چپ ورودی (سمت پایانی در چیدمان راست‌به‌چپ) */
+.combo .input {
+  padding-inline-end: 2.5rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238691aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: left 0.875rem center;
+  background-size: 1rem;
+}
+
+.combo .input:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.suggestions {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 0.375rem);
+  inset-inline: 0;
+  max-height: 16rem;
+  margin: 0;
+  padding: 0.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background-color: var(--popover);
+  color: var(--popover-foreground);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 2px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  scrollbar-width: thin;
+  scrollbar-color: #36435c transparent;
+  animation: suggestions-in 0.16s ease-out;
+}
+
+.suggestions--up {
+  top: auto;
+  bottom: calc(100% + 0.375rem);
+  animation-name: suggestions-in-up;
+}
+
+.suggestions::-webkit-scrollbar {
+  width: 0.5rem;
+}
+
+.suggestions::-webkit-scrollbar-thumb {
+  background-color: #36435c;
+  border-radius: 999px;
+}
+
+.suggestions__option {
+  padding: 0.5rem 0.75rem;
+  border-radius: calc(var(--radius) - 2px);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.suggestions__option:hover,
+.suggestions__option.is-active {
+  background-color: var(--accent);
+}
+
+.suggestions__option.is-active {
+  box-shadow: inset 0 0 0 1px rgba(99, 102, 241, 0.55);
+}
+
+/* گزینه‌ای که هم‌اکنون انتخاب شده است */
+.suggestions__option.is-current {
+  color: var(--label-focus);
+  font-weight: 700;
+}
+
+/* بخش منطبق با عبارت تایپ‌شده */
+.suggestions__option mark {
+  background: none;
+  color: var(--label-focus);
+  font-weight: 700;
+}
+
+.suggestions__empty {
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  cursor: default;
+}
+
+@keyframes suggestions-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.25rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes suggestions-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(0.25rem);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suggestions {
+    animation: none;
+  }
 }
 
 /* ------------------------------------------------------------------
@@ -660,6 +791,10 @@ input {
 /* در موبایل اندازهٔ متن ۱۶px می‌ماند تا iOS هنگام فوکوس صفحه را بزرگ‌نمایی نکند */
 @media (max-width: 40rem) {
   .input {
+    font-size: 1rem;
+  }
+
+  .suggestions__option {
     font-size: 1rem;
   }
 }

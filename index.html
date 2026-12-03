@@ -90,12 +90,18 @@
           <div class="card-content" data-slot="card-content">
             <div class="field" data-slot="field" data-anim>
               <label class="label" for="province" data-slot="label">استان</label>
-              <input class="input" id="province" name="province" type="text" placeholder="استان را وارد کنید" autocomplete="address-level1" data-slot="input" required>
+              <div class="combo">
+                <input class="input" id="province" name="province" type="text" placeholder="استان را وارد کنید" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="province-listbox" data-slot="input" required>
+                <ul class="suggestions" id="province-listbox" role="listbox" aria-label="فهرست استان‌های ایران" hidden></ul>
+              </div>
               <p class="field-error" data-slot="field-error" id="province-error" role="alert"></p>
             </div>
             <div class="field" data-slot="field" data-anim>
               <label class="label" for="city" data-slot="label">شهر</label>
-              <input class="input" id="city" name="city" type="text" placeholder="شهر را وارد کنید" autocomplete="address-level2" data-slot="input" required>
+              <div class="combo">
+                <input class="input" id="city" name="city" type="text" placeholder="ابتدا استان را انتخاب کنید" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="city-listbox" data-slot="input" required>
+                <ul class="suggestions" id="city-listbox" role="listbox" aria-label="فهرست شهرهای استان" hidden></ul>
+              </div>
               <p class="field-error" data-slot="field-error" id="city-error" role="alert"></p>
             </div>
             <div class="field" data-slot="field" data-anim>
@@ -245,6 +251,8 @@
   </main>
 
   <script src="vendor/gsap.min.js"></script>
+  <script src="js/iran-locations.js"></script>
+  <script src="js/location-suggest.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

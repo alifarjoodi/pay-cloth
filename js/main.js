@@ -32,6 +32,7 @@
   var payBtn = $('#pay-btn');
   var restartBtn = $('#restart-btn');
   var radioCards = $$('.radio-card');
+  var locationSuggest = window.LocationSuggest;
 
   var currentStep = 2;
   var busy = false;
@@ -173,6 +174,7 @@
 
   function goToStep(next) {
     if (busy || next === currentStep || next < 2 || next > TOTAL_STEPS) return;
+    if (locationSuggest) locationSuggest.close();
     busy = true;
 
     var from = panelOf(currentStep);
@@ -258,7 +260,10 @@
       if (!v) return 'لطفاً شماره تلفن را وارد کنید';
       return /^09\d{9}$/.test(v) ? '' : 'شماره تلفن باید ۱۱ رقم باشد و با ۰۹ شروع شود';
     },
-    province: function (v) { return v ? '' : 'لطفاً استان را وارد کنید'; },
+    province: function (v) {
+      if (!v) return 'لطفاً استان را وارد کنید';
+      return !locationSuggest || locationSuggest.isProvince(v) ? '' : 'لطفاً استان را از فهرست پیشنهادها انتخاب کنید';
+    },
     city: function (v) { return v ? '' : 'لطفاً شهر را وارد کنید'; },
     address: function (v) { return v.length >= 4 ? '' : 'لطفاً آدرس را وارد کنید'; },
     postalCode: function (v) {
@@ -292,13 +297,15 @@
     return true;
   }
 
+  function clearFieldError(input) {
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+    var error = doc.getElementById(input.id + '-error');
+    if (error) error.textContent = '';
+  }
+
   function clearErrors() {
-    $$('.input', form).forEach(function (input) {
-      input.removeAttribute('aria-invalid');
-      input.removeAttribute('aria-describedby');
-      var error = doc.getElementById(input.id + '-error');
-      if (error) error.textContent = '';
-    });
+    $$('.input', form).forEach(clearFieldError);
   }
 
   function shake(element) {
@@ -435,6 +442,7 @@
   restartBtn.addEventListener('click', function () {
     form.reset();
     clearErrors();
+    if (locationSuggest) locationSuggest.reset();
     syncRadioCards();
     goToStep(2);
   });
@@ -446,6 +454,16 @@
   bindButton(payBtn);
   bindButton(restartBtn);
   $$('[data-back]').forEach(bindButton);
+
+  // پیشنهاد استان و شهر (اگر داده‌ها بارگذاری نشده باشند، فیلدها متنی معمولی می‌مانند)
+  if (locationSuggest) {
+    locationSuggest.init({
+      onChange: function (input) {
+        if (input.getAttribute('aria-invalid') === 'true') validateField(input);
+      },
+      clearError: clearFieldError
+    });
+  }
 
   var fontsReady = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
   Promise.race([
