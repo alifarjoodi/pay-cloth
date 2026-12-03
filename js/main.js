@@ -234,9 +234,14 @@
     var checkLength = check.getTotalLength();
     gsap.set(circle, { strokeDasharray: circleLength, strokeDashoffset: circleLength });
     gsap.set(check, { strokeDasharray: checkLength, strokeDashoffset: checkLength });
-    gsap.timeline({ delay: 0.35 })
+    var tl = gsap.timeline({ delay: 0.35 })
       .to(circle, { strokeDashoffset: 0, duration: 0.7, ease: 'power2.inOut' })
       .to(check, { strokeDashoffset: 0, duration: 0.45, ease: 'power2.out' }, '-=0.2');
+
+    var badge = $('#order-status');
+    if (badge) {
+      tl.fromTo(badge, { scale: 0.7 }, { scale: 1, duration: 0.4, ease: 'back.out(3)', overwrite: 'auto' }, '-=0.1');
+    }
   }
 
   /* ------------------------------------------------------------------
@@ -364,21 +369,59 @@
     gsap.to(label, { color: '#ffffff', duration: 0.3, overwrite: 'auto' });
   });
 
+  function syncRadioCards() {
+    radioCards.forEach(function (card) {
+      var selected = $('input', card).checked;
+      card.classList.toggle('is-selected', selected);
+      var dot = $('.radio-card__dot', card);
+      if (animate && dot) gsap.set(dot, { scale: selected ? 1 : 0 });
+    });
+  }
+
   radioCards.forEach(function (card) {
     var input = $('input', card);
     input.addEventListener('change', function () {
-      radioCards.forEach(function (item) { item.classList.toggle('is-selected', item === card); });
+      radioCards.forEach(function (item) {
+        var selected = $('input', item).checked;
+        item.classList.toggle('is-selected', selected);
+        var dot = $('.radio-card__dot', item);
+        if (animate && dot) {
+          gsap.to(dot, {
+            scale: selected ? 1 : 0,
+            duration: selected ? 0.35 : 0.2,
+            ease: selected ? 'back.out(3)' : 'power2.in',
+            overwrite: 'auto'
+          });
+        }
+      });
       if (animate) {
         gsap.fromTo(card, { scale: 0.98 }, { scale: 1, duration: 0.35, ease: 'back.out(2.5)', overwrite: 'auto' });
       }
     });
+
+    if (animate) {
+      card.addEventListener('mouseenter', function () {
+        gsap.to(card, { y: -2, duration: 0.25, ease: 'power2.out', overwrite: 'auto' });
+      });
+      card.addEventListener('mouseleave', function () {
+        gsap.to(card, { y: 0, duration: 0.3, ease: 'power2.out', overwrite: 'auto' });
+      });
+    }
   });
 
   payBtn.addEventListener('click', function () {
     if (busy) return;
     var method = $('input[name="payMethod"]:checked', form);
-    $('#order-method').textContent = method && method.value === 'cod' ? 'پرداخت در محل' : 'پرداخت اینترنتی';
+    var isCod = method && method.value === 'cod';
+    $('#order-method').textContent = isCod ? 'پرداخت در محل' : 'پرداخت اینترنتی';
     $('#order-number').textContent = toPersianDigits(Math.floor(100000 + Math.random() * 900000));
+
+    var status = $('#order-status');
+    if (status) {
+      status.textContent = isCod ? 'پرداخت هنگام تحویل' : 'پرداخت موفق';
+      status.classList.toggle('badge--success', !isCod);
+      status.classList.toggle('badge--muted', isCod);
+    }
     withLoading(payBtn, function () {
       goToStep(4);
       drawSuccessIcon();
@@ -392,7 +435,7 @@
   restartBtn.addEventListener('click', function () {
     form.reset();
     clearErrors();
-    radioCards.forEach(function (card, index) { card.classList.toggle('is-selected', index === 0); });
+    syncRadioCards();
     goToStep(2);
   });
 
@@ -402,6 +445,7 @@
   bindButton(continueBtn);
   bindButton(payBtn);
   bindButton(restartBtn);
+  $$('[data-back]').forEach(bindButton);
 
   var fontsReady = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
   Promise.race([
