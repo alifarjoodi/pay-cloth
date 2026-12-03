@@ -296,7 +296,7 @@ input {
   background-color: var(--input-background);
   color: var(--foreground);
   font-size: 0.9375rem;
-  text-align: left; /* مثل طرح، متن راهنما سمت چپ کادر قرار می‌گیرد */
+  text-align: right; /* متن راهنما (placeholder) و مقدار واردشده، سمت راست کادر */
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -488,14 +488,15 @@ input {
 }
 
 /* ------------------------------------------------------------------
-   انتخاب روش پرداخت
+   کامپوننت RadioGroup — انتخاب روش پرداخت
    ------------------------------------------------------------------ */
-.pay-methods {
+.radio-group {
   display: grid;
   gap: 0.75rem;
 }
 
 .radio-card {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.875rem;
@@ -511,19 +512,57 @@ input {
   border-color: #36435c;
 }
 
-.radio-card.is-selected {
+.radio-card.is-selected,
+.radio-card:has(.radio-card__input:checked) {
   border-color: var(--ring);
   background-color: rgba(99, 102, 241, 0.1);
   box-shadow: 0 0 0 1px var(--ring);
 }
 
-.radio-card input {
-  flex: none;
-  width: 1.125rem;
-  height: 1.125rem;
+/* ورودی اصلی فقط پنهان می‌شود تا دسترس‌پذیری و کار با کیبورد حفظ شود */
+.radio-card__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
   margin: 0;
-  accent-color: var(--primary);
-  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.radio-card__control {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2px solid var(--input);
+  border-radius: 50%;
+  background-color: transparent;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.radio-card__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background-color: var(--primary-foreground);
+  transform: scale(0);
+  transition: transform 0.2s ease;
+}
+
+.radio-card.is-selected .radio-card__control,
+.radio-card:has(.radio-card__input:checked) .radio-card__control {
+  border-color: var(--primary-light);
+  background-color: var(--primary);
+}
+
+.radio-card.is-selected .radio-card__dot,
+.radio-card:has(.radio-card__input:checked) .radio-card__dot {
+  transform: scale(1);
+}
+
+.radio-card__input:focus-visible + .radio-card__control {
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.45);
 }
 
 .radio-card__title {
@@ -536,6 +575,34 @@ input {
   display: block;
   font-size: 0.8125rem;
   color: var(--muted-foreground);
+}
+
+/* ------------------------------------------------------------------
+   کامپوننت Badge (shadcn/ui)
+   ------------------------------------------------------------------ */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.badge--success {
+  background-color: rgba(99, 102, 241, 0.16);
+  border-color: rgba(99, 102, 241, 0.45);
+  color: var(--label-focus);
+}
+
+.badge--muted {
+  background-color: var(--secondary);
+  border-color: var(--border);
+  color: var(--secondary-foreground);
 }
 
 /* ------------------------------------------------------------------
