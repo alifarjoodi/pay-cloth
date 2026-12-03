@@ -1,0 +1,612 @@
+/*!
+ * تسویه حساب — استایل‌ها
+ * سیستم طراحی: shadcn/ui (تم تیره) — توکن‌های CSS و کامپوننت‌های card / label / input / button
+ * انیمیشن‌ها: GSAP (فایل js/main.js)
+ */
+
+/* ------------------------------------------------------------------
+   فونت — Vazirmatn (نسخهٔ متغیر، مجوز OFL)
+   ------------------------------------------------------------------ */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../assets/fonts/Vazirmatn-VF.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ------------------------------------------------------------------
+   توکن‌های طراحی (shadcn/ui)
+   ------------------------------------------------------------------ */
+:root {
+  color-scheme: dark;
+
+  --background: #0e1827;
+  --foreground: #ffffff;
+
+  --card: #131d2d;
+  --card-foreground: #ffffff;
+
+  --popover: #131d2d;
+  --popover-foreground: #ffffff;
+
+  --primary: #484bdc;
+  --primary-foreground: #ffffff;
+
+  --secondary: #1e293b;
+  --secondary-foreground: #f8fafc;
+
+  --muted: #1a2434;
+  --muted-foreground: #8691aa;
+
+  --accent: #1e2a3d;
+  --accent-foreground: #ffffff;
+
+  --destructive: #f87171;
+  --destructive-foreground: #ffffff;
+
+  --border: #243145;
+  --input: #283349;
+  --ring: #6366f1;
+
+  --radius: 0.5rem;
+
+  /* توکن‌های تکمیلی این صفحه */
+  --input-background: #0e182a;
+  --primary-light: #6f6cff;
+  --primary-dark: #4144e2;
+  --track: #2f3851;
+  --dot-idle: #222b41;
+  --text-soft: #e5e8ee;
+  --label-focus: #a5b4fc;
+}
+
+/* ------------------------------------------------------------------
+   پایه
+   ------------------------------------------------------------------ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: "Vazirmatn", "IRANSansX", "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
+  font-feature-settings: "ss01"; /* نمایش ارقام فارسی */
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+p,
+ol,
+ul,
+dl,
+dd,
+fieldset {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* تا پیش از شروع انیمیشن ورود، عناصر پنهان می‌مانند (فقط وقتی JS فعال است) */
+.js-anim [data-anim] {
+  opacity: 0;
+}
+
+/* ------------------------------------------------------------------
+   چیدمان صفحه
+   ------------------------------------------------------------------ */
+.checkout {
+  width: 100%;
+  max-width: 35.5rem; /* 568px */
+  margin-inline: auto;
+  padding: 1.875rem 1.5rem 2rem;
+}
+
+.checkout__header {
+  text-align: center;
+}
+
+.checkout__title {
+  font-size: 1.6875rem; /* 27px */
+  font-weight: 900;
+  line-height: 1.5;
+}
+
+.checkout__subtitle {
+  margin-top: 0.25rem;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--text-soft);
+}
+
+/* ------------------------------------------------------------------
+   نوار مراحل (Stepper)
+   ------------------------------------------------------------------ */
+.stepper {
+  position: relative;
+  direction: ltr; /* مثل طرح: مرحلهٔ ۱ سمت چپ */
+  margin: 2rem 0;
+}
+
+.stepper__track {
+  position: absolute;
+  z-index: 0;
+  top: calc(1rem - 1.5px);
+  right: 0.5rem;
+  left: 0.5rem;
+  height: 3px;
+  border-radius: 999px;
+  background-color: var(--track);
+  overflow: hidden;
+}
+
+.stepper__progress {
+  display: block;
+  width: 50%; /* ۲ مرحله از ۴ مرحله */
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6f6cff, #5c64fe);
+}
+
+.stepper__list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.stepper__step {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.stepper__dot {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background-color: var(--dot-idle);
+  color: #c9cfda;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  line-height: 1;
+  font-feature-settings: normal; /* ارقام لاتین مثل طرح */
+}
+
+.stepper__step.is-done .stepper__dot,
+.stepper__step.is-current .stepper__dot {
+  background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
+  color: #ffffff;
+}
+
+.stepper__label {
+  direction: rtl;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-soft);
+}
+
+/* ------------------------------------------------------------------
+   کامپوننت Card
+   ------------------------------------------------------------------ */
+.card {
+  background-color: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 4px); /* 12px */
+  padding: 1.25rem 1.125rem 1.875rem;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.card + .card {
+  margin-top: 1rem;
+}
+
+.card-header {
+  margin-bottom: 1rem;
+}
+
+.card-title {
+  font-size: 1.125rem; /* 18px */
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.card-content {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.card-content--center {
+  padding-top: 0.5rem;
+}
+
+/* ------------------------------------------------------------------
+   کامپوننت‌های Label و Input
+   ------------------------------------------------------------------ */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.label {
+  font-size: 1.0625rem; /* 17px */
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.input {
+  width: 100%;
+  height: 2.75rem; /* 44px */
+  padding-inline: 1rem;
+  border: 1px solid var(--input);
+  border-radius: calc(var(--radius) - 2px); /* 6px */
+  background-color: var(--input-background);
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  text-align: left; /* مثل طرح، متن راهنما سمت چپ کادر قرار می‌گیرد */
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+  font-weight: 400;
+}
+
+.input:hover {
+  border-color: #36435c;
+}
+
+/* حفظ ظاهر تیره هنگام پر شدن خودکار مرورگر */
+.input:-webkit-autofill,
+.input:-webkit-autofill:hover,
+.input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--foreground);
+  -webkit-box-shadow: 0 0 0 1000px var(--input-background) inset;
+  caret-color: var(--foreground);
+}
+
+.input:focus-visible {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.28);
+}
+
+.input[aria-invalid="true"] {
+  border-color: var(--destructive);
+}
+
+.input[aria-invalid="true"]:focus-visible {
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.25);
+}
+
+.field-error {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--destructive);
+}
+
+.field-error:empty {
+  display: none;
+}
+
+/* ------------------------------------------------------------------
+   کامپوننت Button
+   ------------------------------------------------------------------ */
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  width: 100%;
+  height: 3.5rem; /* 56px */
+  padding-inline: 1.5rem;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) + 2px); /* 10px */
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  overflow: hidden;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+.button--primary {
+  background: linear-gradient(180deg, #4b4ee0, #4548d8);
+  color: var(--primary-foreground);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.button--primary:hover {
+  background: linear-gradient(180deg, #5659ea, #4a4de0);
+}
+
+.button--outline {
+  background-color: transparent;
+  border-color: var(--input);
+  color: var(--foreground);
+}
+
+.button--outline:hover {
+  background-color: var(--accent);
+}
+
+.button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.45);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.button__label {
+  position: relative;
+}
+
+.button__sheen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.24), transparent);
+  transform: translateX(130%) skewX(-18deg);
+  pointer-events: none;
+}
+
+.button__spinner {
+  display: none;
+  position: relative;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+}
+
+.button.is-loading .button__spinner {
+  display: inline-block;
+}
+
+.noscript {
+  font-size: 0.8125rem;
+  text-align: center;
+  color: var(--muted-foreground);
+}
+
+/* ------------------------------------------------------------------
+   خلاصهٔ اطلاعات (مرحلهٔ پرداخت و تأیید)
+   ------------------------------------------------------------------ */
+.summary {
+  display: grid;
+  gap: 0.875rem;
+}
+
+.summary__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.875rem;
+  border-bottom: 1px dashed var(--border);
+}
+
+.summary__row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.summary dt {
+  flex: none;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+}
+
+.summary dd {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.summary__row--total dt {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--foreground);
+}
+
+.summary__row--total dd {
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--label-focus);
+}
+
+/* ------------------------------------------------------------------
+   انتخاب روش پرداخت
+   ------------------------------------------------------------------ */
+.pay-methods {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.radio-card {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background-color: var(--input-background);
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.radio-card:hover {
+  border-color: #36435c;
+}
+
+.radio-card.is-selected {
+  border-color: var(--ring);
+  background-color: rgba(99, 102, 241, 0.1);
+  box-shadow: 0 0 0 1px var(--ring);
+}
+
+.radio-card input {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.radio-card__title {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.radio-card__desc {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+
+/* ------------------------------------------------------------------
+   پیام موفقیت
+   ------------------------------------------------------------------ */
+.success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.success__icon {
+  width: 4.5rem;
+  height: 4.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.success__icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.success__circle {
+  fill: rgba(99, 102, 241, 0.14);
+  stroke: var(--primary-light);
+  stroke-width: 2.5;
+}
+
+.success__check {
+  stroke: #ffffff;
+  stroke-width: 4;
+}
+
+.success__title {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.6;
+}
+
+.success__text {
+  max-width: 26rem;
+  font-size: 0.9375rem;
+  color: #cbd5e1;
+}
+
+/* ------------------------------------------------------------------
+   صفحه‌های کوچک
+   ------------------------------------------------------------------ */
+/* در موبایل اندازهٔ متن ۱۶px می‌ماند تا iOS هنگام فوکوس صفحه را بزرگ‌نمایی نکند */
+@media (max-width: 40rem) {
+  .input {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 24rem) {
+  .checkout {
+    padding-inline: 1rem;
+  }
+
+  .card {
+    padding-inline: 1rem;
+  }
+
+  .stepper__label {
+    font-size: 0.8125rem;
+  }
+}
