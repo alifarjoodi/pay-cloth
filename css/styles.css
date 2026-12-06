@@ -151,12 +151,20 @@ input {
   padding: 1.875rem 1.5rem 2rem;
 }
 
-/* نوار بالای صفحه — میزبان دکمهٔ بازگشت به سبد خرید */
+/* دکمهٔ بازگشت در گوشهٔ بالای راست صفحه؛ ردیف خالی جای آن را در چیدمان حفظ می‌کند */
 .checkout__topbar {
   display: flex;
   align-items: center;
   justify-content: flex-start; /* در RTL یعنی سمت راست */
+  min-height: 2.5rem;
   margin-bottom: 0.5rem;
+}
+
+.checkout__topbar .back-cart {
+  position: fixed;
+  top: max(1rem, env(safe-area-inset-top));
+  right: max(1rem, env(safe-area-inset-right));
+  z-index: 10;
 }
 
 .checkout__header {
