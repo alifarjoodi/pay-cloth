@@ -1,5 +1,7 @@
 /*!
  * تسویه حساب — تعامل فرم و انیمیشن‌ها با GSAP
+ * نوار مراحل، Separator، شمارش مبالغ، اورب‌های پس‌زمینه و اورلی موفقیت
+ * (اجزای port شده از pay-cloth2)
  * اگر GSAP بارگذاری نشود یا کاربر «کاهش حرکت» را فعال کرده باشد، صفحه بدون انیمیشن کار می‌کند.
  */
 (function () {
@@ -14,6 +16,34 @@
   var TOTAL_STEPS = 4;
   var STEP_NAMES = { 2: 'اطلاعات', 3: 'پرداخت', 4: 'تأیید' };
 
+  /* متادیتای هر روش پرداخت: متن خلاصهٔ سفارش، برچسب و پیام اورلی */
+  var PAY_METHODS = {
+    online: {
+      label: 'پرداخت اینترنتی',
+      status: 'پرداخت موفق',
+      success: true,
+      overlay: 'مبلغ ۱٬۴۸۰٬۰۰۰ تومان از طریق درگاه امن بانکی دریافت شد.'
+    },
+    cod: {
+      label: 'پرداخت در محل',
+      status: 'پرداخت هنگام تحویل',
+      success: false,
+      overlay: 'پرداخت هنگام تحویل انجام می‌شود؛ نقدی یا با کارت‌خوان.'
+    },
+    installment: {
+      label: 'پرداخت قسطی — ۴ قسط ۳۷۰٬۰۰۰ تومان',
+      status: 'پرداخت قسطی فعال شد',
+      success: false,
+      overlay: 'سفارش شما ثبت شد؛ پرداخت در ۴ قسط ماهانهٔ ۳۷۰٬۰۰۰ تومان و بدون کارمزد.'
+    },
+    eom: {
+      label: 'پرداخت سر ماه — تسویه ۳۰ آذر ۱۴۰۵',
+      status: 'تسویه پایان ماه',
+      success: false,
+      overlay: 'سفارش شما ثبت شد؛ مبلغ تا پایان آذر ۱۴۰۵ تسویه می‌شود.'
+    }
+  };
+
   var $ = function (selector, context) {
     return (context || doc).querySelector(selector);
   };
@@ -25,17 +55,20 @@
   };
 
   var form = $('#checkout-form');
-  var progress = $('.stepper__progress');
-  var stepItems = $$('.stepper__step');
+  var stepItems = $$('.step');
   var liveRegion = $('#step-live');
   var continueBtn = $('#continue-btn');
   var payBtn = $('#pay-btn');
   var restartBtn = $('#restart-btn');
-  var radioCards = $$('.radio-card');
+  var payOptions = $$('.pay-option');
+  var overlay = $('#success-overlay');
+  var overlayClose = $('#success-overlay-close');
+  var overlayText = $('#success-overlay-text');
   var locationSuggest = window.LocationSuggest;
 
   var currentStep = 2;
   var busy = false;
+  var activePulse = null;
 
   /* ------------------------------------------------------------------
      کمکی‌ها
@@ -50,16 +83,98 @@
     return String(value).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.charAt(d); });
   }
 
+  /* اعداد فارسی با جداکنندهٔ هزارگان */
+  function faDigits(value) {
+    return Math.round(value).toLocaleString('fa-IR');
+  }
+
   function scrollToTop() {
     if (window.scrollY > 0) {
       window.scrollTo({ top: 0, behavior: animate ? 'smooth' : 'auto' });
     }
   }
 
+  /* مقدار نهایی همهٔ مبالغ را بدون وابستگی به انیمیشن تنظیم می‌کند */
+  function setCountValues(scope) {
+    $$('[data-count]', scope || doc).forEach(function (el) {
+      el.textContent = faDigits(Number(el.getAttribute('data-count')) || 0);
+    });
+  }
+
+  function animateCounts(scope) {
+    if (!animate) {
+      setCountValues(scope);
+      return;
+    }
+    $$('[data-count]', scope || doc).forEach(function (el, i) {
+      var target = Number(el.getAttribute('data-count')) || 0;
+      var state = { v: 0 };
+      gsap.to(state, {
+        v: target,
+        duration: 1.4,
+        delay: 0.2 + i * 0.12,
+        ease: 'power2.out',
+        onUpdate: function () { el.textContent = faDigits(state.v); },
+        onComplete: function () { el.textContent = faDigits(target); }
+      });
+    });
+  }
+
+  /* رسم خطوط جداکنندهٔ یک پنل (از راست، در RTL) */
+  function drawSeparators(panel, timeline, position, dotPosition) {
+    var fills = $$('.separator-fill', panel);
+    var dots = $$('.separator-dot', panel);
+    if (fills.length) {
+      timeline.fromTo(fills,
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.6, stagger: 0.12, ease: 'power3.inOut', transformOrigin: 'right center' },
+        position);
+    }
+    if (dots.length) {
+      timeline.fromTo(dots,
+        { scale: 0, autoAlpha: 0 },
+        { scale: 1, autoAlpha: 1, duration: 0.4, stagger: 0.12, ease: 'back.out(2.2)' },
+        dotPosition);
+    }
+  }
+
+  /* نبض دایرهٔ مرحلهٔ فعال */
+  function startActivePulse() {
+    if (activePulse) {
+      activePulse.kill();
+      activePulse = null;
+    }
+    if (!animate) return;
+    var circle = $('.step.is-current .step-circle');
+    if (!circle) return;
+    activePulse = gsap.to(circle, {
+      boxShadow: '0 0 0 10px rgba(99, 102, 241, 0.08), 0 12px 40px rgba(99, 102, 241, 0.6)',
+      duration: 1.5,
+      yoyo: true,
+      repeat: -1,
+      ease: 'sine.inOut'
+    });
+  }
+
+  /* اورب‌های شناور پس‌زمینه */
+  function startOrbs() {
+    if (!animate) return;
+    gsap.to('.orb-1', {
+      x: 70, y: 50, scale: 1.15,
+      duration: 16, yoyo: true, repeat: -1, ease: 'sine.inOut'
+    });
+    gsap.to('.orb-2', {
+      x: -60, y: -40, scale: 1.1,
+      duration: 20, yoyo: true, repeat: -1, ease: 'sine.inOut'
+    });
+  }
+
   /* ------------------------------------------------------------------
      انیمیشن ورود
      ------------------------------------------------------------------ */
   function runIntro() {
+    startOrbs();
+
     if (!animate) {
       root.classList.remove('js-anim');
       return;
@@ -74,19 +189,24 @@
 
       tl.fromTo('.checkout__title', { y: -20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5 })
         .fromTo('.checkout__subtitle', { y: -12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45 }, '-=0.38')
-        .fromTo('.stepper__track',
-          { scaleX: 0, autoAlpha: 0, transformOrigin: 'left center' },
-          { scaleX: 1, autoAlpha: 1, duration: 0.6, ease: 'power2.inOut' }, '-=0.25')
-        .fromTo('.stepper__dot', { scale: 0, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.4, ease: 'back.out(2.2)', stagger: 0.06 }, '-=0.48')
-        .fromTo('.stepper__label', { y: 10, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.35, stagger: 0.05 }, '-=0.4')
-        .fromTo('.stepper__progress', { width: '0%' }, { width: (currentStep / TOTAL_STEPS) * 100 + '%', duration: 0.8, ease: 'power2.inOut' }, '-=0.55')
-        .fromTo('.step-panel[data-step="2"] .card', { y: 34, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, stagger: 0.12 }, '-=0.5')
-        .fromTo('.step-panel[data-step="2"] .field', { x: 22, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.4, stagger: 0.035 }, '-=0.37')
-        .fromTo('#continue-btn', { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45 }, '-=0.28')
+        // رسم خط جداکنندهٔ زیر عنوان سربرگ (از راست، در RTL)
+        .fromTo('.checkout__header .separator-fill', { scaleX: 0 }, { scaleX: 1, duration: 0.65, ease: 'power3.inOut', transformOrigin: 'right center' }, '-=0.3')
+        .fromTo('.checkout__header .separator-dot', { scale: 0, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.45, ease: 'back.out(2.2)' }, '-=0.25')
+        .fromTo('.step-node, .step-label', { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5, stagger: 0.08, ease: 'back.out(1.6)' }, '-=0.5')
+        // پر شدن خط اتصال مراحلِ انجام‌شده/فعلی (از راست، در RTL)
+        .fromTo('.step.is-done .step-link-fill, .step.is-current .step-link-fill', { scaleX: 0 }, { scaleX: 1, duration: 0.55, stagger: 0.14, ease: 'power2.inOut', transformOrigin: 'right center' }, '-=0.4')
+        .fromTo('.step-panel[data-step="2"] .card', { y: 34, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.55, stagger: 0.12 }, '-=0.35')
+        .fromTo('.step-panel[data-step="2"] .field', { x: 22, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.4, stagger: 0.035 }, '-=0.37');
+
+      drawSeparators($('.step-panel[data-step="2"]'), tl, '-=0.4', '-=0.35');
+
+      tl.fromTo('#continue-btn', { y: 18, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45 }, '-=0.35')
         .add(function () { sheen(continueBtn); }, '-=0.1');
     } catch (error) {
       root.classList.remove('js-anim');
     }
+
+    startActivePulse();
   }
 
   /* ------------------------------------------------------------------
@@ -146,25 +266,14 @@
   function updateStepper(step) {
     stepItems.forEach(function (item) {
       var n = Number(item.getAttribute('data-step'));
-      item.classList.toggle('is-done', n <= step);
+      item.classList.toggle('is-done', n < step);
       item.classList.toggle('is-current', n === step);
-      item.classList.toggle('is-upcoming', n > step);
       if (n === step) item.setAttribute('aria-current', 'step');
       else item.removeAttribute('aria-current');
     });
 
-    var ratio = (step / TOTAL_STEPS) * 100;
-    if (animate) {
-      gsap.to(progress, { width: ratio + '%', duration: 0.8, ease: 'power2.inOut', overwrite: true });
-
-      var dot = $('.stepper__dot', stepItems[step - 1]);
-      gsap.fromTo(dot,
-        { scale: 0.55, boxShadow: '0 0 0 0 rgba(111, 108, 255, 0.6)' },
-        { scale: 1, boxShadow: '0 0 0 12px rgba(111, 108, 255, 0)', duration: 0.9, ease: 'elastic.out(1, 0.55)', overwrite: 'auto' }
-      );
-    } else {
-      progress.style.width = ratio + '%';
-    }
+    // پر شدن خط‌های اتصال با transition همین لحظه و از طریق CSS انجام می‌شود
+    startActivePulse();
   }
 
   function announce(step) {
@@ -189,32 +298,34 @@
       from.hidden = true;
       to.hidden = false;
       busy = false;
+      setCountValues(to);
       scrollToTop();
       return;
     }
 
-    gsap.timeline({
+    var tl = gsap.timeline({
       onComplete: function () {
         busy = false;
         scrollToTop();
       }
+    });
+
+    tl.to(from, {
+      x: -40 * direction,
+      autoAlpha: 0,
+      duration: 0.32,
+      ease: 'power2.in',
+      onComplete: function () {
+        from.hidden = true;
+        gsap.set(from, { clearProps: 'transform,opacity,visibility' });
+      }
     })
-      .to(from, {
-        x: -40 * direction,
-        autoAlpha: 0,
-        duration: 0.32,
-        ease: 'power2.in',
-        onComplete: function () {
-          from.hidden = true;
-          gsap.set(from, { clearProps: 'transform,opacity,visibility' });
-        }
-      })
       .add(function () {
         to.hidden = false;
         busy = false; // از این لحظه، تعامل با مرحلهٔ جدید آزاد است
       })
       .fromTo(to, { x: 40 * direction, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out' })
-      .fromTo($$('.card, .field, .summary__row, .radio-card, .success > *', to), {
+      .fromTo($$('.card, .field, .summary__row, .pay-option, .success > *', to), {
         y: 18,
         autoAlpha: 0
       }, {
@@ -224,6 +335,9 @@
         stagger: 0.05,
         clearProps: 'transform,opacity,visibility'
       }, '-=0.32');
+
+    drawSeparators(to, tl, '-=0.4', '-=0.22');
+    tl.add(function () { animateCounts(to); }, '-=0.6');
   }
 
   function drawSuccessIcon() {
@@ -243,6 +357,107 @@
     var badge = $('#order-status');
     if (badge) {
       tl.fromTo(badge, { scale: 0.7 }, { scale: 1, duration: 0.4, ease: 'back.out(3)', overwrite: 'auto' }, '-=0.1');
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     اورلی موفقیت پرداخت
+     ------------------------------------------------------------------ */
+  function spawnParticles() {
+    if (!animate) return;
+    var holder = $('.particles', overlay);
+    if (!holder) return;
+    holder.innerHTML = '';
+    var colors = ['#818cf8', '#a5b4fc', '#6366f1', '#c7d2fe', '#4f46e5'];
+
+    for (var i = 0; i < 16; i++) {
+      var particle = doc.createElement('span');
+      particle.style.background = colors[i % colors.length];
+      holder.appendChild(particle);
+
+      var angle = (i / 16) * Math.PI * 2 + Math.random() * 0.4;
+      var distance = 60 + Math.random() * 70;
+
+      gsap.fromTo(particle,
+        { x: 0, y: 0, scale: 1, autoAlpha: 1 },
+        {
+          x: Math.cos(angle) * distance,
+          y: Math.sin(angle) * distance - 18,
+          scale: 0.2,
+          autoAlpha: 0,
+          duration: 1 + Math.random() * 0.6,
+          delay: 0.05 + Math.random() * 0.1,
+          ease: 'power2.out'
+        }
+      );
+    }
+  }
+
+  function showSuccessOverlay(meta) {
+    if (overlayText) overlayText.textContent = meta.overlay;
+    overlay.hidden = false;
+    doc.body.style.overflow = 'hidden';
+
+    var checkCircle = $('.check-circle', overlay);
+    var checkMark = $('.check-mark', overlay);
+
+    if (animate && checkCircle && checkMark && checkCircle.getTotalLength) {
+      var circleLength = checkCircle.getTotalLength();
+      var markLength = checkMark.getTotalLength();
+
+      gsap.set(checkCircle, { strokeDasharray: circleLength, strokeDashoffset: circleLength });
+      gsap.set(checkMark, { strokeDasharray: markLength, strokeDashoffset: markLength });
+
+      var tl = gsap.timeline()
+        .fromTo(overlay, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3 })
+        .fromTo($('.success-card', overlay),
+          { y: 30, scale: 0.85, autoAlpha: 0 },
+          { y: 0, scale: 1, autoAlpha: 1, duration: 0.55, ease: 'back.out(1.6)' })
+        .to(checkCircle, { strokeDashoffset: 0, duration: 0.6, ease: 'power2.inOut' }, '-=0.15')
+        .to(checkMark, { strokeDashoffset: 0, duration: 0.4, ease: 'power2.out' }, '-=0.15')
+        .fromTo($('.separator-fill', overlay),
+          { scaleX: 0 },
+          { scaleX: 1, duration: 0.5, ease: 'power3.inOut', transformOrigin: 'right center' },
+          '-=0.1')
+        .fromTo($('.separator-dot', overlay),
+          { scale: 0, autoAlpha: 0 },
+          { scale: 1, autoAlpha: 1, duration: 0.4, ease: 'back.out(2.2)' },
+          '-=0.15')
+        .add(spawnParticles);
+    }
+
+    if (overlayClose) overlayClose.focus();
+  }
+
+  function hideSuccessOverlay() {
+    if (overlay.hidden) return;
+
+    var finish = function () {
+      overlay.hidden = true;
+      doc.body.style.overflow = '';
+      // نمایش مرحلهٔ تأیید سفارش
+      goToStep(4);
+      // پنل تأیید پس از حدود ۰٫۳۲ ثانیه از حالت پنهان خارج می‌شود؛ سپس تیک رسم و فوکوس منتقل می‌شود
+      window.setTimeout(function () {
+        drawSuccessIcon();
+        if (restartBtn) restartBtn.focus({ preventScroll: true });
+      }, reducedMotion ? 50 : 450);
+    };
+
+    if (animate) {
+      var card = $('.success-card', overlay);
+      gsap.to(card, { y: 20, scale: 0.9, autoAlpha: 0, duration: 0.3, ease: 'power2.in' });
+      gsap.to(overlay, {
+        autoAlpha: 0,
+        duration: 0.3,
+        delay: 0.08,
+        onComplete: function () {
+          finish();
+          gsap.set([overlay, card], { clearProps: 'all' });
+        }
+      });
+    } else {
+      finish();
     }
   }
 
@@ -376,62 +591,54 @@
     gsap.to(label, { color: '#ffffff', duration: 0.3, overwrite: 'auto' });
   });
 
-  function syncRadioCards() {
-    radioCards.forEach(function (card) {
-      var selected = $('input', card).checked;
-      card.classList.toggle('is-selected', selected);
-      var dot = $('.radio-card__dot', card);
-      if (animate && dot) gsap.set(dot, { scale: selected ? 1 : 0 });
+  function syncPayOptions() {
+    payOptions.forEach(function (option) {
+      var input = $('input', option);
+      option.classList.toggle('is-selected', input.checked);
     });
   }
 
-  radioCards.forEach(function (card) {
-    var input = $('input', card);
+  payOptions.forEach(function (option) {
+    var input = $('input', option);
+
     input.addEventListener('change', function () {
-      radioCards.forEach(function (item) {
-        var selected = $('input', item).checked;
-        item.classList.toggle('is-selected', selected);
-        var dot = $('.radio-card__dot', item);
-        if (animate && dot) {
-          gsap.to(dot, {
-            scale: selected ? 1 : 0,
-            duration: selected ? 0.35 : 0.2,
-            ease: selected ? 'back.out(3)' : 'power2.in',
-            overwrite: 'auto'
-          });
-        }
-      });
-      if (animate) {
-        gsap.fromTo(card, { scale: 0.98 }, { scale: 1, duration: 0.35, ease: 'back.out(2.5)', overwrite: 'auto' });
+      syncPayOptions();
+      if (animate && input.checked) {
+        gsap.fromTo(option,
+          { scale: 0.975 },
+          { scale: 1, duration: 0.7, ease: 'elastic.out(1.1, 0.5)', overwrite: true }
+        );
       }
     });
 
     if (animate) {
-      card.addEventListener('mouseenter', function () {
-        gsap.to(card, { y: -2, duration: 0.25, ease: 'power2.out', overwrite: 'auto' });
+      option.addEventListener('mouseenter', function () {
+        gsap.to(option, { y: -2, duration: 0.25, ease: 'power2.out', overwrite: 'auto' });
       });
-      card.addEventListener('mouseleave', function () {
-        gsap.to(card, { y: 0, duration: 0.3, ease: 'power2.out', overwrite: 'auto' });
+      option.addEventListener('mouseleave', function () {
+        gsap.to(option, { y: 0, duration: 0.3, ease: 'power2.out', overwrite: 'auto' });
       });
     }
   });
 
   payBtn.addEventListener('click', function () {
     if (busy) return;
-    var method = $('input[name="payMethod"]:checked', form);
-    var isCod = method && method.value === 'cod';
-    $('#order-method').textContent = isCod ? 'پرداخت در محل' : 'پرداخت اینترنتی';
+    var methodInput = $('input[name="payMethod"]:checked', form);
+    var method = methodInput ? methodInput.value : 'online';
+    var meta = PAY_METHODS[method] || PAY_METHODS.online;
+
+    $('#order-method').textContent = meta.label;
     $('#order-number').textContent = toPersianDigits(Math.floor(100000 + Math.random() * 900000));
 
     var status = $('#order-status');
     if (status) {
-      status.textContent = isCod ? 'پرداخت هنگام تحویل' : 'پرداخت موفق';
-      status.classList.toggle('badge--success', !isCod);
-      status.classList.toggle('badge--muted', isCod);
+      status.textContent = meta.status;
+      status.classList.toggle('badge--success', meta.success);
+      status.classList.toggle('badge--muted', !meta.success);
     }
+
     withLoading(payBtn, function () {
-      goToStep(4);
-      drawSuccessIcon();
+      showSuccessOverlay(meta);
     });
   });
 
@@ -439,11 +646,23 @@
     button.addEventListener('click', function () { goToStep(2); });
   });
 
+  if (overlayClose) {
+    overlayClose.addEventListener('click', hideSuccessOverlay);
+  }
+  if (overlay) {
+    overlay.addEventListener('click', function (event) {
+      if (event.target === overlay) hideSuccessOverlay();
+    });
+    doc.defaultView.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && overlay && !overlay.hidden) hideSuccessOverlay();
+    });
+  }
+
   restartBtn.addEventListener('click', function () {
     form.reset();
     clearErrors();
     if (locationSuggest) locationSuggest.reset();
-    syncRadioCards();
+    syncPayOptions();
     goToStep(2);
   });
 
@@ -464,6 +683,10 @@
       clearError: clearFieldError
     });
   }
+
+  // مقادیر نهایی مبالغ را تنظیم و وضعیت گزینهٔ پیش‌فرض پرداخت را همگام می‌کنیم
+  setCountValues(doc);
+  syncPayOptions();
 
   var fontsReady = doc.fonts && doc.fonts.ready ? doc.fonts.ready : Promise.resolve();
   Promise.race([

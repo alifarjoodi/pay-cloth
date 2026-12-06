@@ -59,6 +59,7 @@
   --dot-idle: #222b41;
   --text-soft: #e5e8ee;
   --label-focus: #a5b4fc;
+  --accent-soft: #818cf8;
 }
 
 /* ------------------------------------------------------------------
@@ -142,6 +143,8 @@ input {
    چیدمان صفحه
    ------------------------------------------------------------------ */
 .checkout {
+  position: relative;
+  z-index: 1; /* بالای پس‌زمینهٔ تزئینی */
   width: 100%;
   max-width: 35.5rem; /* 568px */
   margin-inline: auto;
@@ -167,73 +170,158 @@ input {
 }
 
 /* ------------------------------------------------------------------
-   نوار مراحل (Stepper)
+   نوار مراحل (Stepper) — راست‌به‌چپ، با خط‌های اتصال (port از pay-cloth2)
    ------------------------------------------------------------------ */
 .stepper {
   position: relative;
-  direction: ltr; /* مثل طرح: مرحلهٔ ۱ سمت چپ */
   margin: 2rem 0;
 }
 
-.stepper__track {
-  position: absolute;
-  z-index: 0;
-  top: calc(1rem - 1.5px);
-  right: 0.5rem;
-  left: 0.5rem;
-  height: 3px;
-  border-radius: 999px;
-  background-color: var(--track);
-  overflow: hidden;
-}
-
-.stepper__progress {
-  display: block;
-  width: 50%; /* ۲ مرحله از ۴ مرحله */
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #6f6cff, #5c64fe);
-}
-
 .stepper__list {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  display: flex;
 }
 
-.stepper__step {
+.step {
+  flex: 1;
   position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
+  min-width: 0;
 }
 
-.stepper__dot {
+/* خط اتصال به مرحلهٔ قبلی (در RTL، سمت راست هر گام) */
+.step-link {
+  position: absolute;
+  top: calc(1.75rem - 1px); /* وسط ردیف دایره‌ها (گرهٔ ۳٫۵rem) */
+  left: calc(50% + 1.75rem);
+  width: calc(100% - 3.5rem);
+  height: 2px;
+  background: var(--track);
+  border-radius: 2px;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.step:first-child .step-link {
+  display: none;
+}
+
+.step-link-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--primary-light), var(--primary-dark));
+  transform: scaleX(0);
+  transform-origin: right center; /* رسم از راست، در RTL */
+  transition: transform 0.6s ease;
+}
+
+/* فقط پل‌های منتهی به/پس از مراحل انجام‌شده و فعال پر می‌شوند */
+.step.is-done .step-link-fill,
+.step.is-current .step-link-fill {
+  transform: scaleX(1);
+}
+
+.step-node {
+  position: relative;
+  z-index: 1;
+  height: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.step-circle {
   display: grid;
   place-items: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: 50%;
+  width: 2.375rem; /* 38px */
+  height: 2.375rem;
+  border-radius: 9999px;
   background-color: var(--dot-idle);
   color: #c9cfda;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 700;
   line-height: 1;
-  font-feature-settings: normal; /* ارقام لاتین مثل طرح */
+  transition: all 0.3s ease;
 }
 
-.stepper__step.is-done .stepper__dot,
-.stepper__step.is-current .stepper__dot {
+.step.is-done .step-circle {
   background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
   color: #ffffff;
+  box-shadow: 0 4px 16px rgba(99, 102, 241, 0.38);
 }
 
-.stepper__label {
-  direction: rtl;
+.step.is-current .step-circle {
+  width: 3.25rem; /* 52px — دایرهٔ بزرگ‌تر برای مرحلهٔ فعال */
+  height: 3.25rem;
+  font-size: 1.0625rem;
+  background: linear-gradient(160deg, #6e6af8, var(--primary-dark));
+  border: 2px solid rgba(165, 180, 252, 0.65);
+  color: #ffffff;
+  box-shadow: 0 0 0 6px rgba(99, 102, 241, 0.14),
+              0 10px 30px rgba(99, 102, 241, 0.45);
+}
+
+.step-label {
   font-size: 0.875rem;
   font-weight: 500;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.step.is-done .step-label {
   color: var(--text-soft);
+}
+
+.step.is-current .step-label {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* ------------------------------------------------------------------
+   خط جداکننده (کامپوننت Separator در سبک shadcn) — port از pay-cloth2
+   آناتومی shadcn: track با bg-border و ارتفاع ۱px، fill گرادیانی accent که با GSAP رسم می‌شود
+   ------------------------------------------------------------------ */
+.separator {
+  position: relative;
+  display: block;
+  height: 1px;
+  background: var(--border);
+  border-radius: 9999px;
+}
+
+.separator-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: linear-gradient(to left, var(--accent-soft), var(--ring) 45%, rgba(99, 102, 241, 0.35));
+  transform: scaleX(1);
+  transform-origin: right center; /* رسم از راست، در RTL */
+}
+
+.separator-dot {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: -2px;
+  width: 5px;
+  height: 5px;
+  margin-top: -2.5px;
+  border-radius: 9999px;
+  background: var(--label-focus);
+  box-shadow: 0 0 10px rgba(129, 140, 248, 0.8);
+}
+
+/* حالت وسط‌چین (زیر عنوان اصلی سربرگ) */
+.separator--center {
+  width: 6rem; /* 96px */
+  margin: 0.75rem auto 0;
+}
+
+/* حالت کوچک (زیر عنوان اورلی موفقیت) */
+.separator--sm {
+  width: 4rem; /* 64px */
+  margin-top: 0.5rem;
 }
 
 /* ------------------------------------------------------------------
@@ -255,6 +343,10 @@ input {
 
 .card-header {
   margin-bottom: 1rem;
+}
+
+.card-header .separator {
+  margin-top: 0.625rem;
 }
 
 .card-title {
@@ -606,6 +698,17 @@ input {
   overflow-wrap: anywhere;
 }
 
+.summary dd b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary dd small {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
 .summary__row--total dt {
   font-size: 1rem;
   font-weight: 700;
@@ -618,40 +721,56 @@ input {
   color: var(--label-focus);
 }
 
+.summary__row--total dd b {
+  text-shadow: 0 0 26px rgba(129, 140, 248, 0.4);
+}
+
 /* ------------------------------------------------------------------
-   کامپوننت RadioGroup — انتخاب روش پرداخت
+   روش پرداخت — چهار گزینه (port از pay-cloth2)
    ------------------------------------------------------------------ */
-.radio-group {
-  display: grid;
+.pay-options {
+  display: flex;
+  flex-direction: column;
   gap: 0.75rem;
 }
 
-.radio-card {
+.pay-option {
   position: relative;
   display: flex;
   align-items: center;
   gap: 0.875rem;
   padding: 0.875rem 1rem;
   border: 1px solid var(--input);
-  border-radius: var(--radius);
+  border-radius: calc(var(--radius) + 6px); /* 14px */
   background-color: var(--input-background);
   cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.radio-card:hover {
-  border-color: #36435c;
+.pay-option:hover {
+  border-color: #31426b;
+  background-color: #131c31;
 }
 
-.radio-card.is-selected,
-.radio-card:has(.radio-card__input:checked) {
+/* حلقهٔ فوکس کیبورد (سبک shadcn ring) */
+.pay-option:focus-within {
+  outline: none;
   border-color: var(--ring);
-  background-color: rgba(99, 102, 241, 0.1);
-  box-shadow: 0 0 0 1px var(--ring);
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.35);
+}
+
+.pay-option.is-selected,
+.pay-option:has(.pay-option__input:checked) {
+  border-color: rgba(124, 120, 248, 0.85);
+  background: linear-gradient(to left, rgba(99, 102, 241, 0.3), rgba(99, 102, 241, 0.12) 55%, rgba(99, 102, 241, 0.2)),
+              #151d31;
+  box-shadow: 0 0 0 1px rgba(124, 120, 248, 0.35),
+              0 16px 40px -14px rgba(99, 102, 241, 0.5);
 }
 
 /* ورودی اصلی فقط پنهان می‌شود تا دسترس‌پذیری و کار با کیبورد حفظ شود */
-.radio-card__input {
+.pay-option__input {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -660,52 +779,127 @@ input {
   pointer-events: none;
 }
 
-.radio-card__control {
+.pay-icon {
   flex: none;
+  width: 2.875rem; /* 46px */
+  height: 2.875rem;
+  border-radius: calc(var(--radius) + 4px); /* 12px */
   display: grid;
   place-items: center;
-  width: 1.25rem;
-  height: 1.25rem;
-  border: 2px solid var(--input);
-  border-radius: 50%;
-  background-color: transparent;
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  background: rgba(99, 102, 241, 0.1);
+  border: 1px solid rgba(99, 102, 241, 0.22);
+  color: var(--label-focus);
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
 }
 
-.radio-card__dot {
-  width: 0.5rem;
-  height: 0.5rem;
-  border-radius: 50%;
-  background-color: var(--primary-foreground);
-  transform: scale(0);
-  transition: transform 0.2s ease;
+.pay-icon svg {
+  width: 1.375rem; /* 22px */
+  height: 1.375rem;
 }
 
-.radio-card.is-selected .radio-card__control,
-.radio-card:has(.radio-card__input:checked) .radio-card__control {
-  border-color: var(--primary-light);
-  background-color: var(--primary);
+.pay-option.is-selected .pay-icon,
+.pay-option:has(.pay-option__input:checked) .pay-icon {
+  background: rgba(129, 140, 248, 0.18);
+  border-color: rgba(129, 140, 248, 0.42);
+  color: #c7d2fe;
 }
 
-.radio-card.is-selected .radio-card__dot,
-.radio-card:has(.radio-card__input:checked) .radio-card__dot {
-  transform: scale(1);
+.pay-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
 }
 
-.radio-card__input:focus-visible + .radio-card__control {
-  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.45);
-}
-
-.radio-card__title {
-  display: block;
+.pay-title {
   font-size: 0.9375rem;
   font-weight: 700;
+  color: #f1f5f9;
 }
 
-.radio-card__desc {
-  display: block;
+.pay-desc {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
   font-size: 0.8125rem;
   color: var(--muted-foreground);
+}
+
+.chev {
+  width: 0.75rem;
+  height: 0.75rem;
+  color: #5d6b85;
+  flex: none;
+}
+
+.pay-note {
+  font-size: 0.75rem;
+  color: var(--accent-soft);
+}
+
+.pay-side {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end; /* در RTL = سمت چپ */
+  gap: 0.625rem;
+}
+
+.pay-amount {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3125rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #e9edf5;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pay-amount small {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.pay-period {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+  margin-top: -0.4rem;
+}
+
+/* ---------- رادیوی نمایشی (سبک shadcn radio-group) ---------- */
+.radio-visual {
+  width: 1.25rem; /* 20px */
+  height: 1.25rem;
+  border-radius: 9999px;
+  border: 2px solid #3a4a6e;
+  background: rgba(11, 18, 32, 0.6);
+  display: grid;
+  place-items: center;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.radio-dot {
+  width: 0.5625rem; /* 9px */
+  height: 0.5625rem;
+  border-radius: 9999px;
+  background: #fff;
+  transform: scale(0);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.pay-option.is-selected .radio-visual,
+.pay-option:has(.pay-option__input:checked) .radio-visual {
+  border-color: var(--label-focus);
+  box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.16),
+              0 0 16px rgba(129, 140, 248, 0.45);
+}
+
+.pay-option.is-selected .radio-dot,
+.pay-option:has(.pay-option__input:checked) .radio-dot {
+  transform: scale(1);
 }
 
 /* ------------------------------------------------------------------
@@ -808,7 +1002,181 @@ input {
     padding-inline: 1rem;
   }
 
-  .stepper__label {
+  .step-label {
     font-size: 0.8125rem;
+  }
+
+  .pay-option {
+    gap: 0.625rem;
+    padding: 0.75rem;
+  }
+
+  .pay-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .pay-note {
+    font-size: 0.6875rem;
+  }
+}
+
+/* ------------------------------------------------------------------
+   پس‌زمینهٔ تزئینی — اورب‌های شناور (port از pay-cloth2)
+   ------------------------------------------------------------------ */
+.bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bg-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(900px 420px at 50% -120px, rgba(99, 102, 241, 0.16), transparent 70%),
+    radial-gradient(1200px 800px at 50% 120%, rgba(30, 41, 59, 0.5), transparent 60%);
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  will-change: transform;
+}
+
+.orb-1 {
+  width: 420px;
+  height: 420px;
+  top: -140px;
+  inset-inline-end: -120px;
+  background: radial-gradient(circle, rgba(79, 70, 229, 0.32), transparent 62%);
+}
+
+.orb-2 {
+  width: 380px;
+  height: 380px;
+  bottom: -160px;
+  inset-inline-start: -140px;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.2), transparent 62%);
+}
+
+/* ------------------------------------------------------------------
+   اورلی موفقیت پرداخت (port از pay-cloth2)
+   ------------------------------------------------------------------ */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgba(5, 9, 20, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.overlay[hidden] {
+  display: none;
+}
+
+.success-card {
+  position: relative;
+  width: min(360px, 100%);
+  background: linear-gradient(180deg, #141e38, #101828);
+  border: 1px solid #26334f;
+  border-radius: 20px;
+  padding: 2rem 1.5rem 1.5rem;
+  text-align: center;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7);
+}
+
+.particles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.particles span {
+  position: absolute;
+  left: 50%;
+  top: 70px;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 9999px;
+  opacity: 0;
+}
+
+.check {
+  display: block;
+  width: 4.75rem;
+  height: 4.75rem;
+  margin: 0 auto 0.875rem;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.check-circle {
+  fill: none;
+  stroke: var(--ring);
+  stroke-width: 3;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: center;
+  filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.55));
+}
+
+.check-mark {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.success-card h3 {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+
+.success-card p {
+  font-size: 0.8125rem;
+  line-height: 1.8;
+  color: var(--muted-foreground);
+  margin: 0.625rem 0 1.125rem;
+}
+
+.btn-ghost {
+  background: rgba(99, 102, 241, 0.12);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  color: var(--label-focus);
+  border-radius: 10px;
+  padding: 0.5625rem 1.625rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-ghost:hover {
+  background: rgba(99, 102, 241, 0.22);
+}
+
+.btn-ghost:active {
+  transform: scale(0.97);
+}
+
+.btn-ghost:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb {
+    display: none;
   }
 }

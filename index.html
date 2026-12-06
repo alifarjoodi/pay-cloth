@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>تسویه حساب | فروشگاه پوشاک</title>
-  <meta name="description" content="فرم تسویه حساب — اطلاعات شخصی و اطلاعات ارسال را برای تکمیل خرید وارد کنید.">
+  <meta name="description" content="فرم تسویه حساب — اطلاعات شخصی و اطلاعات ارسال را وارد کنید و از میان چهار روش پرداخت، یکی را انتخاب کنید.">
   <meta name="theme-color" content="#0e1827">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23484bdc'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 
@@ -19,34 +19,43 @@
   </script>
 </head>
 <body>
+  <!-- پس‌زمینهٔ تزئینی (اورب‌های متحرک با GSAP) -->
+  <div class="bg" aria-hidden="true">
+    <div class="bg-glow"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
   <main class="checkout">
 
     <header class="checkout__header">
       <h1 class="checkout__title" data-anim>تسویه حساب</h1>
+      <span class="separator separator--center" aria-hidden="true"><span class="separator-fill"></span><span class="separator-dot"></span></span>
       <p class="checkout__subtitle" data-anim>لطفاً اطلاعات خود را برای تکمیل خرید وارد کنید.</p>
     </header>
 
-    <!-- نوار مراحل: مثل طرح، از چپ شروع می‌شود -->
+    <!-- نوار مراحل (راست‌به‌چپ، با خط‌های اتصال) -->
     <nav class="stepper" aria-label="مراحل خرید">
-      <div class="stepper__track" data-slot="progress" aria-hidden="true" data-anim>
-        <span class="stepper__progress" data-slot="progress-indicator"></span>
-      </div>
       <ol class="stepper__list">
-        <li class="stepper__step is-done" data-step="1">
-          <span class="stepper__dot" data-anim>1</span>
-          <span class="stepper__label" data-anim>سبد خرید</span>
+        <li class="step is-done" data-step="1">
+          <span class="step-link" aria-hidden="true"><span class="step-link-fill"></span></span>
+          <span class="step-node"><span class="step-circle">۱</span></span>
+          <span class="step-label">سبد خرید</span>
         </li>
-        <li class="stepper__step is-current" data-step="2" aria-current="step">
-          <span class="stepper__dot" data-anim>2</span>
-          <span class="stepper__label" data-anim>اطلاعات</span>
+        <li class="step is-current" data-step="2" aria-current="step">
+          <span class="step-link" aria-hidden="true"><span class="step-link-fill"></span></span>
+          <span class="step-node"><span class="step-circle">۲</span></span>
+          <span class="step-label">اطلاعات</span>
         </li>
-        <li class="stepper__step is-upcoming" data-step="3">
-          <span class="stepper__dot" data-anim>3</span>
-          <span class="stepper__label" data-anim>پرداخت</span>
+        <li class="step" data-step="3">
+          <span class="step-link" aria-hidden="true"><span class="step-link-fill"></span></span>
+          <span class="step-node"><span class="step-circle">۳</span></span>
+          <span class="step-label">پرداخت</span>
         </li>
-        <li class="stepper__step is-upcoming" data-step="4">
-          <span class="stepper__dot" data-anim>4</span>
-          <span class="stepper__label" data-anim>تأیید</span>
+        <li class="step" data-step="4">
+          <span class="step-link" aria-hidden="true"><span class="step-link-fill"></span></span>
+          <span class="step-node"><span class="step-circle">۴</span></span>
+          <span class="step-label">تأیید</span>
         </li>
       </ol>
     </nav>
@@ -58,6 +67,7 @@
         <div class="card" data-slot="card" data-anim>
           <div class="card-header" data-slot="card-header">
             <h2 class="card-title" id="personal-title" data-slot="card-title">اطلاعات شخصی</h2>
+            <span class="separator" aria-hidden="true"><span class="separator-fill"></span><span class="separator-dot"></span></span>
           </div>
           <div class="card-content" data-slot="card-content">
             <div class="field" data-slot="field" data-anim>
@@ -86,6 +96,7 @@
         <div class="card" data-slot="card" data-anim>
           <div class="card-header" data-slot="card-header">
             <h2 class="card-title" id="shipping-title" data-slot="card-title">اطلاعات ارسال</h2>
+            <span class="separator" aria-hidden="true"><span class="separator-fill"></span><span class="separator-dot"></span></span>
           </div>
           <div class="card-content" data-slot="card-content">
             <div class="field" data-slot="field" data-anim>
@@ -133,7 +144,8 @@
       <section class="step-panel" data-step="3" aria-labelledby="summary-title" hidden>
         <div class="card" data-slot="card">
           <div class="card-header" data-slot="card-header">
-            <h2 class="card-title" id="summary-title" data-slot="card-title">خلاصه اطلاعات</h2>
+            <h2 class="card-title" id="summary-title" data-slot="card-title">خلاصه سفارش</h2>
+            <span class="separator" aria-hidden="true"><span class="separator-fill"></span><span class="separator-dot"></span></span>
           </div>
           <div class="card-content" data-slot="card-content">
             <dl class="summary">
@@ -153,9 +165,17 @@
                 <dt>کد پستی</dt>
                 <dd data-summary="postalCode" dir="ltr">—</dd>
               </div>
+              <div class="summary__row">
+                <dt>مبلغ کالاها</dt>
+                <dd><b data-count="1395000">۱٬۳۹۵٬۰۰۰</b> <small>تومان</small></dd>
+              </div>
+              <div class="summary__row">
+                <dt>هزینه ارسال</dt>
+                <dd><b data-count="85000">۸۵٬۰۰۰</b> <small>تومان</small></dd>
+              </div>
               <div class="summary__row summary__row--total">
                 <dt>مبلغ قابل پرداخت</dt>
-                <dd>۱٬۴۸۰٬۰۰۰ تومان</dd>
+                <dd><b data-count="1480000">۱٬۴۸۰٬۰۰۰</b> <small>تومان</small></dd>
               </div>
             </dl>
           </div>
@@ -164,28 +184,103 @@
         <div class="card" data-slot="card">
           <div class="card-header" data-slot="card-header">
             <h2 class="card-title" id="payment-title" data-slot="card-title">روش پرداخت</h2>
+            <span class="separator" aria-hidden="true"><span class="separator-fill"></span><span class="separator-dot"></span></span>
           </div>
           <div class="card-content" data-slot="card-content">
-            <fieldset class="radio-group" data-slot="radio-group">
+            <fieldset class="pay-options" data-slot="radio-group">
               <legend class="sr-only">روش پرداخت را انتخاب کنید</legend>
-              <label class="radio-card is-selected" data-slot="radio-group-item">
-                <input class="radio-card__input" type="radio" name="payMethod" value="online" checked>
-                <span class="radio-card__control" data-slot="radio-group-indicator" aria-hidden="true">
-                  <span class="radio-card__dot"></span>
+
+              <!-- پرداخت آنلاین -->
+              <label class="pay-option is-selected" data-slot="radio-group-item">
+                <input class="pay-option__input" type="radio" name="payMethod" value="online" checked>
+                <span class="pay-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2.5" y="5" width="19" height="14" rx="2.5"/>
+                    <path d="M2.5 10h19"/>
+                    <path d="M6 15h4"/>
+                  </svg>
                 </span>
-                <span class="radio-card__body">
-                  <span class="radio-card__title">پرداخت اینترنتی</span>
-                  <span class="radio-card__desc">انتقال به درگاه امن بانکی</span>
+                <span class="pay-body">
+                  <span class="pay-title">پرداخت آنلاین</span>
+                  <span class="pay-desc">پرداخت با کارت بانکی
+                    <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+                  </span>
+                  <span class="pay-note">پرداخت امن با درگاه بانکی</span>
+                </span>
+                <span class="pay-side">
+                  <span class="pay-amount"><b data-count="1480000">۱٬۴۸۰٬۰۰۰</b><small>تومان</small></span>
+                  <span class="radio-visual" data-slot="radio-group-indicator" aria-hidden="true"><i class="radio-dot"></i></span>
                 </span>
               </label>
-              <label class="radio-card" data-slot="radio-group-item">
-                <input class="radio-card__input" type="radio" name="payMethod" value="cod">
-                <span class="radio-card__control" data-slot="radio-group-indicator" aria-hidden="true">
-                  <span class="radio-card__dot"></span>
+
+              <!-- پرداخت در محل -->
+              <label class="pay-option" data-slot="radio-group-item">
+                <input class="pay-option__input" type="radio" name="payMethod" value="cod">
+                <span class="pay-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+                    <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+                    <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+                  </svg>
                 </span>
-                <span class="radio-card__body">
-                  <span class="radio-card__title">پرداخت در محل</span>
-                  <span class="radio-card__desc">نقدی یا کارت‌خوان هنگام تحویل</span>
+                <span class="pay-body">
+                  <span class="pay-title">پرداخت در محل</span>
+                  <span class="pay-desc">پرداخت نقدی یا با کارت هنگام تحویل</span>
+                  <span class="pay-note">پرداخت هنگام تحویل</span>
+                </span>
+                <span class="pay-side">
+                  <span class="pay-amount"><b data-count="1480000">۱٬۴۸۰٬۰۰۰</b><small>تومان</small></span>
+                  <span class="radio-visual" data-slot="radio-group-indicator" aria-hidden="true"><i class="radio-dot"></i></span>
+                </span>
+              </label>
+
+              <!-- پرداخت قسطی -->
+              <label class="pay-option" data-slot="radio-group-item">
+                <input class="pay-option__input" type="radio" name="payMethod" value="installment">
+                <span class="pay-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4.5" width="18" height="17" rx="2.5"/>
+                    <path d="M8 2.5v4"/>
+                    <path d="M16 2.5v4"/>
+                    <path d="M3 9.5h18"/>
+                    <circle cx="9" cy="13.6" r="1.35"/>
+                    <circle cx="15" cy="18.6" r="1.35"/>
+                    <path d="M15.7 12.6l-7.4 7.4"/>
+                  </svg>
+                </span>
+                <span class="pay-body">
+                  <span class="pay-title">پرداخت قسطی</span>
+                  <span class="pay-desc">پرداخت در ۴ قسط ماهانه</span>
+                  <span class="pay-note">بدون کارمزد</span>
+                </span>
+                <span class="pay-side">
+                  <span class="pay-amount"><b data-count="370000">۳۷۰٬۰۰۰</b><small>تومان</small></span>
+                  <span class="pay-period">/ ماه</span>
+                  <span class="radio-visual" data-slot="radio-group-indicator" aria-hidden="true"><i class="radio-dot"></i></span>
+                </span>
+              </label>
+
+              <!-- پرداخت سر ماه -->
+              <label class="pay-option" data-slot="radio-group-item">
+                <input class="pay-option__input" type="radio" name="payMethod" value="eom">
+                <span class="pay-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"/>
+                    <path d="M16 2v4"/>
+                    <path d="M3 10h5"/>
+                    <path d="M8 2v4"/>
+                    <circle cx="16" cy="18" r="4"/>
+                    <path d="M16 16.4V18l1.1 1.1"/>
+                  </svg>
+                </span>
+                <span class="pay-body">
+                  <span class="pay-title">پرداخت سر ماه</span>
+                  <span class="pay-desc">پرداخت تا پایان ماه جاری</span>
+                  <span class="pay-note">تسویه تا ۳۰ آذر ۱۴۰۵</span>
+                </span>
+                <span class="pay-side">
+                  <span class="pay-amount"><b data-count="1480000">۱٬۴۸۰٬۰۰۰</b><small>تومان</small></span>
+                  <span class="radio-visual" data-slot="radio-group-indicator" aria-hidden="true"><i class="radio-dot"></i></span>
                 </span>
               </label>
             </fieldset>
@@ -231,7 +326,7 @@
               </div>
               <div class="summary__row summary__row--total">
                 <dt>مبلغ</dt>
-                <dd>۱٬۴۸۰٬۰۰۰ تومان</dd>
+                <dd><b data-count="1480000">۱٬۴۸۰٬۰۰۰</b> <small>تومان</small></dd>
               </div>
             </dl>
           </div>
@@ -249,6 +344,21 @@
 
     <p class="sr-only" id="step-live" aria-live="polite"></p>
   </main>
+
+  <!-- اورلی موفقیت پرداخت (بعد از ثبت سفارش نمایش داده می‌شود) -->
+  <div class="overlay" id="success-overlay" role="dialog" aria-modal="true" aria-labelledby="success-overlay-title" hidden>
+    <div class="success-card">
+      <div class="particles" aria-hidden="true"></div>
+      <svg class="check" viewBox="0 0 52 52" aria-hidden="true" focusable="false">
+        <circle class="check-circle" cx="26" cy="26" r="24"/>
+        <path class="check-mark" d="M15 27l7.5 7.5L37 19"/>
+      </svg>
+      <h3 id="success-overlay-title">سفارش شما با موفقیت ثبت شد</h3>
+      <span class="separator separator--center separator--sm" aria-hidden="true"><span class="separator-fill"></span><span class="separator-dot"></span></span>
+      <p id="success-overlay-text">پرداخت با موفقیت انجام شد.</p>
+      <button type="button" class="btn-ghost" id="success-overlay-close">مشاهدهٔ سفارش</button>
+    </div>
+  </div>
 
   <script src="vendor/gsap.min.js"></script>
   <script src="js/iran-locations.js"></script>
