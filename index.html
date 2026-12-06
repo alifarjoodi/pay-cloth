@@ -28,6 +28,20 @@
 
   <main class="checkout">
 
+    <!-- دکمهٔ بازگشت به سبد خرید (shadcn/ui Button — variant: ghost, size: sm) -->
+    <div class="checkout__topbar">
+      <button class="button button--ghost button--sm back-cart" type="button" data-slot="button" data-variant="ghost" data-size="sm" data-back-to-cart data-anim>
+        <span class="button__sheen" aria-hidden="true"></span>
+        <span class="button__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+            <path d="M5 12h14"/>
+            <path d="m12 5 7 7-7 7"/>
+          </svg>
+        </span>
+        <span class="button__label">برگشت به سبد خرید</span>
+      </button>
+    </div>
+
     <header class="checkout__header">
       <h1 class="checkout__title" data-anim>تسویه حساب</h1>
       <span class="separator separator--center" aria-hidden="true"><span class="separator-fill"></span><span class="separator-dot"></span></span>

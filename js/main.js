@@ -60,6 +60,7 @@
   var continueBtn = $('#continue-btn');
   var payBtn = $('#pay-btn');
   var restartBtn = $('#restart-btn');
+  var backCartBtn = $('[data-back-to-cart]');
   var payOptions = $$('.pay-option');
   var overlay = $('#success-overlay');
   var overlayClose = $('#success-overlay-close');
@@ -188,7 +189,10 @@
         onComplete: function () { root.classList.remove('js-anim'); }
       });
 
-      tl.fromTo('.checkout__title', { y: -20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5 })
+      // دکمهٔ «برگشت به سبد خرید»: از بالا می‌آید و فلشش از سمت راست (جهت بازگشت در RTL) سُر می‌خورد.
+      tl.fromTo('.back-cart', { y: -14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.42, ease: 'back.out(1.7)' })
+        .fromTo('.back-cart .button__icon', { x: 12, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.45, ease: 'power3.out' }, '-=0.3')
+        .fromTo('.checkout__title', { y: -20, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5 }, '-=0.32')
         .fromTo('.checkout__subtitle', { y: -12, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.45 }, '-=0.38')
         // رسم خط جداکنندهٔ زیر عنوان سربرگ (از راست، در RTL)
         .fromTo('.checkout__header .separator-fill', { scaleX: 0 }, { scaleX: 1, duration: 0.65, ease: 'power3.inOut', transformOrigin: 'right center' }, '-=0.3')
@@ -235,6 +239,92 @@
     });
     button.addEventListener('pointerup', function () {
       gsap.to(button, { scale: 1.015, duration: 0.25, ease: 'back.out(2)', overwrite: 'auto' });
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     دکمهٔ «برگشت به سبد خرید» — shadcn Button + انیمیشن GSAP
+     ------------------------------------------------------------------ */
+  function bindBackToCart(button) {
+    if (!button) return;
+
+    var icon = $('.button__icon', button);
+    var label = $('.button__label', button);
+    var navigating = false;
+
+    function arrowTo(x, duration, ease) {
+      if (!animate || !icon) return;
+      gsap.to(icon, { x: x, duration: duration, ease: ease, overwrite: 'auto' });
+    }
+
+    // هاور: دکمه کمی بزرگ می‌شود و فلش در جهت بازگشت (راست، در RTL) جلو می‌رود.
+    button.addEventListener('mouseenter', function () {
+      if (!animate || navigating) return;
+      gsap.to(button, { scale: 1.03, duration: 0.25, ease: 'power2.out', overwrite: 'auto' });
+      arrowTo(4, 0.3, 'power2.out');
+      sheen(button);
+    });
+
+    button.addEventListener('mouseleave', function () {
+      if (!animate || navigating) return;
+      gsap.to(button, { scale: 1, duration: 0.3, ease: 'power2.out', overwrite: 'auto' });
+      arrowTo(0, 0.35, 'power3.out');
+    });
+
+    // فوکوس با کیبورد هم همان حرکت فلش را نشان می‌دهد.
+    button.addEventListener('focus', function () {
+      if (!animate || navigating) return;
+      arrowTo(4, 0.3, 'power2.out');
+    });
+
+    button.addEventListener('blur', function () {
+      if (!animate || navigating) return;
+      arrowTo(0, 0.35, 'power3.out');
+    });
+
+    button.addEventListener('pointerdown', function () {
+      if (!animate || navigating) return;
+      gsap.to(button, { scale: 0.96, duration: 0.1, ease: 'power2.out', overwrite: 'auto' });
+      arrowTo(8, 0.12, 'power2.out');
+    });
+
+    function goBack() {
+      var cartUrl = button.getAttribute('data-cart-url');
+      if (cartUrl) {
+        window.location.href = cartUrl;
+        return;
+      }
+      if (window.history.length > 1) {
+        window.history.back();
+        return;
+      }
+      // در نمایش مستقل و بدون تاریخچه، دکمه به حالت اول برمی‌گردد.
+      navigating = false;
+      if (animate) {
+        gsap.to(button, { scale: 1, autoAlpha: 1, y: 0, duration: 0.4, ease: 'power3.out', overwrite: 'auto' });
+        gsap.to(label, { x: 0, autoAlpha: 1, duration: 0.3, ease: 'power2.out', overwrite: 'auto' });
+        gsap.fromTo(icon, { x: 14, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.45, ease: 'back.out(2)', overwrite: 'auto' });
+      }
+    }
+
+    button.addEventListener('click', function (event) {
+      if (navigating) {
+        event.preventDefault();
+        return;
+      }
+      navigating = true;
+
+      if (!animate) {
+        goBack();
+        return;
+      }
+
+      // خروج: فلش در جهت بازگشت می‌رود، سپس کل دکمه بالا محو می‌شود.
+      gsap.timeline({ onComplete: goBack })
+        .to(icon, { x: 18, autoAlpha: 0, duration: 0.24, ease: 'power2.in' }, 0)
+        .to(label, { x: 6, autoAlpha: 0, duration: 0.22, ease: 'power2.in' }, 0.02)
+        .to(button, { scale: 0.94, y: -6, duration: 0.24, ease: 'power2.in' }, 0.04)
+        .to(button, { autoAlpha: 0, duration: 0.2, ease: 'power1.in' }, 0.24);
     });
   }
 
@@ -690,6 +780,7 @@
   bindButton(continueBtn);
   bindButton(payBtn);
   bindButton(restartBtn);
+  bindBackToCart(backCartBtn);
   $$('[data-back]').forEach(bindButton);
 
   // پیشنهاد استان و شهر (اگر داده‌ها بارگذاری نشده باشند، فیلدها متنی معمولی می‌مانند)

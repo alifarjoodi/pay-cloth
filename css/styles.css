@@ -151,6 +151,14 @@ input {
   padding: 1.875rem 1.5rem 2rem;
 }
 
+/* نوار بالای صفحه — میزبان دکمهٔ بازگشت به سبد خرید */
+.checkout__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start; /* در RTL یعنی سمت راست */
+  margin-bottom: 0.5rem;
+}
+
 .checkout__header {
   text-align: center;
 }
@@ -623,6 +631,45 @@ button.step-circle:disabled { cursor: not-allowed; }
 
 .button--outline:hover {
   background-color: var(--accent);
+}
+
+/* shadcn/ui — variant: ghost */
+.button--ghost {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--text-soft);
+}
+
+.button--ghost:hover {
+  background-color: var(--accent);
+  border-color: var(--border);
+  color: var(--foreground);
+}
+
+/* shadcn/ui — size: sm */
+.button--sm {
+  width: auto;
+  height: 2.5rem; /* 40px */
+  padding-inline: 0.875rem 1rem;
+  gap: 0.5rem;
+  border-radius: var(--radius); /* 8px */
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+/* آیکن داخل دکمه (فلش بازگشت) — GSAP روی همین عنصر کار می‌کند */
+.button__icon {
+  display: inline-flex;
+  flex: none;
+  width: 1.0625rem;
+  height: 1.0625rem;
+  will-change: transform;
+}
+
+.button__icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .button:focus-visible {
