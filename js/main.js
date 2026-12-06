@@ -67,6 +67,7 @@
   var locationSuggest = window.LocationSuggest;
 
   var currentStep = 2;
+  var confirmationReached = false;
   var busy = false;
   var activePulse = null;
 
@@ -268,6 +269,8 @@
       var n = Number(item.getAttribute('data-step'));
       item.classList.toggle('is-done', n < step);
       item.classList.toggle('is-current', n === step);
+      var button = $('button.step-circle', item);
+      if (button && n === 4) button.disabled = !confirmationReached || step === 2;
       if (n === step) item.setAttribute('aria-current', 'step');
       else item.removeAttribute('aria-current');
     });
@@ -290,6 +293,7 @@
     var to = panelOf(next);
     var direction = next > currentStep ? 1 : -1;
     currentStep = next;
+    if (next === 4) confirmationReached = true;
 
     updateStepper(next);
     announce(next);
@@ -322,7 +326,6 @@
     })
       .add(function () {
         to.hidden = false;
-        busy = false; // از این لحظه، تعامل با مرحلهٔ جدید آزاد است
       })
       .fromTo(to, { x: 40 * direction, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out' })
       .fromTo($$('.card, .field, .summary__row, .pay-option, .success > *', to), {
@@ -642,6 +645,20 @@
     });
   });
 
+  stepItems.forEach(function (item) {
+    var button = $('button.step-circle', item);
+    if (!button) return;
+    button.addEventListener('click', function () {
+      if (busy || continueBtn.disabled || payBtn.disabled || !overlay.hidden) return;
+      var target = Number(item.getAttribute('data-step'));
+      if (target === currentStep) return;
+      // ورود به پرداخت همان اعتبارسنجی و به‌روزرسانی خلاصهٔ دکمهٔ ادامه را دارد.
+      if (target === 3 && currentStep === 2) continueBtn.click();
+      else if (target === 2 || (target === 3 && currentStep === 4) ||
+               (target === 4 && confirmationReached && currentStep === 3)) goToStep(target);
+    });
+  });
+
   $$('[data-back]').forEach(function (button) {
     button.addEventListener('click', function () { goToStep(2); });
   });
@@ -660,6 +677,7 @@
 
   restartBtn.addEventListener('click', function () {
     form.reset();
+    confirmationReached = false;
     clearErrors();
     if (locationSuggest) locationSuggest.reset();
     syncPayOptions();
