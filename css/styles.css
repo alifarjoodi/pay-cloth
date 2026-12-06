@@ -235,6 +235,9 @@ input {
 .step-circle {
   display: grid;
   place-items: center;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
   width: 2.375rem; /* 38px */
   height: 2.375rem;
   border-radius: 9999px;
@@ -245,6 +248,10 @@ input {
   line-height: 1;
   transition: all 0.3s ease;
 }
+
+button.step-circle:not(:disabled) { cursor: pointer; }
+button.step-circle:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+button.step-circle:disabled { cursor: not-allowed; }
 
 .step.is-done .step-circle {
   background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));
