@@ -248,6 +248,63 @@ input {
   justify-content: center;
 }
 
+/* ناحیهٔ کلیک مرحله: دایره و برچسب را با هم دربر می‌گیرد (مرحله‌های انجام‌شده به صفحهٔ قبل برمی‌گردند) */
+.step-target {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0.875rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.step-target {
+  cursor: pointer;
+}
+
+/* حالت هاور/فوکوس فقط با رنگ، سایه و زیرخط نشان داده می‌شود؛
+   هیچ transform ای روی متن اعمال نمی‌شود تا نوشته‌ها جابه‌جا/تار نشوند.
+   مرحلهٔ جاری در pay-cloth3 یک span بود؛ این‌جا چون مرحله‌ها جابه‌جا می‌شوند
+   همان دکمه می‌ماند و با step-target--static از هاور/فوکوس بیرون می‌آید. */
+button.step-target:not(.step-target--static):hover .step-circle,
+button.step-target:not(.step-target--static):focus-visible .step-circle {
+  background: linear-gradient(135deg, #7d7aff, #4b4ee0);
+  color: #ffffff;
+  box-shadow: 0 6px 22px rgba(99, 102, 241, 0.5),
+              0 0 0 5px rgba(99, 102, 241, 0.13);
+}
+
+button.step-target:not(.step-target--static):hover .step-label,
+button.step-target:not(.step-target--static):focus-visible .step-label {
+  color: #ffffff;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+button.step-target:not(.step-target--static):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 6px;
+}
+
+button.step-target:not(.step-target--static):active .step-circle {
+  filter: brightness(0.94);
+}
+
+/* مرحلهٔ جاری (غیرقابل کلیک) */
+.step-target--static {
+  cursor: default;
+}
+
 .step-circle {
   display: grid;
   place-items: center;
@@ -264,10 +321,6 @@ input {
   line-height: 1;
   transition: all 0.3s ease;
 }
-
-button.step-circle:not(:disabled) { cursor: pointer; }
-button.step-circle:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-button.step-circle:disabled { cursor: not-allowed; }
 
 .step.is-done .step-circle {
   background: linear-gradient(135deg, var(--primary-light), var(--primary-dark));

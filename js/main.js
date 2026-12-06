@@ -68,9 +68,9 @@
   var locationSuggest = window.LocationSuggest;
 
   var currentStep = 2;
-  var confirmationReached = false;
   var busy = false;
-  var activePulse = null;
+  var activePulse = null; // نبض بی‌پایان دایرهٔ مرحلهٔ جاری
+  var leaving = false; // هنگام خروج از صفحه (بازگشت به مرحلهٔ قبل) در حال حرکت است
 
   /* ------------------------------------------------------------------
      کمکی‌ها
@@ -168,6 +168,62 @@
     gsap.to('.orb-2', {
       x: -60, y: -40, scale: 1.1,
       duration: 20, yoyo: true, repeat: -1, ease: 'sine.inOut'
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     خروج از صفحه (مراحل نوار راهنما — همان رفتار pay-cloth3)
+     ابتدا محتوای صفحه نرم محو می‌شود و بعد به مقصد می‌رویم؛ اگر مرورگر
+     تاریخچه‌ای برای بازگشت نداشته باشد، صفحه به حالت اول برمی‌گردد.
+     ------------------------------------------------------------------ */
+  function restorePage() {
+    leaving = false;
+    if (!animate) return;
+    gsap.to('.checkout > *:not(.sr-only)', {
+      autoAlpha: 1,
+      y: 0,
+      duration: 0.4,
+      ease: 'power2.out',
+      clearProps: 'transform'
+    });
+  }
+
+  function leavePage(url) {
+    if (leaving) return;
+
+    // اگر مقصدی تعیین نشده و تاریخچه‌ای هم برای بازگشت نیست، انیمیشن خروج اجرا نمی‌شود
+    // تا صفحه بی‌دلیل محو و دوباره ظاهر نشود.
+    if (!url && window.history.length <= 1) {
+      if (liveRegion) {
+        liveRegion.textContent = 'برای بازگشت به مرحله‌های قبل، از صفحهٔ قبلی وارد شوید.';
+      }
+      return;
+    }
+
+    leaving = true;
+
+    function go() {
+      if (url) {
+        window.location.href = url;
+      } else if (window.history.length > 1) {
+        window.history.back();
+      }
+      // نگهبان: اگر بازگشت انجام نشد و هنوز در همین صفحه هستیم، ظاهر اولیه برمی‌گردد.
+      window.setTimeout(restorePage, 900);
+    }
+
+    if (!animate) {
+      go();
+      return;
+    }
+
+    gsap.to('.checkout > *:not(.sr-only)', {
+      y: -12,
+      autoAlpha: 0,
+      duration: 0.26,
+      ease: 'power2.in',
+      stagger: 0.03,
+      onComplete: go
     });
   }
 
@@ -359,8 +415,24 @@
       var n = Number(item.getAttribute('data-step'));
       item.classList.toggle('is-done', n < step);
       item.classList.toggle('is-current', n === step);
-      var button = $('button.step-circle', item);
-      if (button && n === 4) button.disabled = !confirmationReached || step === 2;
+
+      // مرحلهٔ جاری قابل کلیک نیست و هدفش به یک span غیرفعال تبدیل می‌شود؛
+      // مرحله‌های انجام‌شده دکمهٔ کامل و کلیک‌پذیرند (مثل pay-cloth3).
+      var target = $('.step-target', item);
+      if (target) {
+        if (n === step) {
+          target.classList.add('step-target--static');
+          target.setAttribute('aria-disabled', 'true');
+          target.setAttribute('tabindex', '-1');
+        } else {
+          target.classList.remove('step-target--static');
+          target.removeAttribute('aria-disabled');
+          // مرحله‌های آینده هنوز مقصدی برای بازگشت ندارند؛ از پیمایش با Tab بیرون می‌مانند.
+          if (n > step) target.setAttribute('tabindex', '-1');
+          else target.removeAttribute('tabindex');
+        }
+      }
+
       if (n === step) item.setAttribute('aria-current', 'step');
       else item.removeAttribute('aria-current');
     });
@@ -374,6 +446,42 @@
     liveRegion.textContent = 'مرحلهٔ ' + toPersianDigits(step) + ' از ' + toPersianDigits(TOTAL_STEPS) + ': ' + STEP_NAMES[step];
   }
 
+  /* اعلام متن آزاد (مثل «بازگشت به مرحلهٔ …») برای صفحه‌خوان‌ها */
+  function say(text) {
+    if (liveRegion) liveRegion.textContent = text;
+  }
+
+  /* ------------------------------------------------------------------
+     نوار مراحل: کلیک روی مرحله‌های انجام‌شده به صفحهٔ گذشته برمی‌گردد
+     (همان رفتار pay-cloth3: کل دایره + برچسب یک دکمه است)
+     راهنما در سطح nav و یک‌بار bind می‌شود، چون updateStepper خود عنصرها را
+     جابه‌جا می‌کند و شنوندهٔ مستقیم روی هر مرحله از بین می‌رفت.
+     ------------------------------------------------------------------ */
+  function bindStepper() {
+    var stepper = $('.stepper');
+    if (!stepper) return;
+
+    stepper.addEventListener('click', function (event) {
+      var button = event.target.closest ? event.target.closest('[data-step-target]') : null;
+      if (!button || !stepper.contains(button)) return;
+      event.preventDefault();
+
+      // هنگام خروج از صفحه یا وقتی اورلی موفقیت باز است، بازگشت مرحله فعال نمی‌شود.
+      if (leaving || (overlay && !overlay.hidden)) return;
+
+      var target = Number(button.getAttribute('data-step-target'));
+      var label = $('.step-label', button);
+      var name = label ? label.textContent.trim() : '';
+      var url = button.getAttribute('data-step-url') || '';
+
+      // مرحلهٔ جاری مقصد نیست؛ مرحله‌های بعدی هم تا رسیدن به آن‌ها کلیک‌پذیر نمی‌شوند.
+      if (target === currentStep || target > currentStep) return;
+
+      if (name) say('بازگشت به مرحلهٔ ' + name);
+      leavePage(url);
+    });
+  }
+
   function goToStep(next) {
     if (busy || next === currentStep || next < 2 || next > TOTAL_STEPS) return;
     if (locationSuggest) locationSuggest.close();
@@ -383,7 +491,6 @@
     var to = panelOf(next);
     var direction = next > currentStep ? 1 : -1;
     currentStep = next;
-    if (next === 4) confirmationReached = true;
 
     updateStepper(next);
     announce(next);
@@ -735,19 +842,8 @@
     });
   });
 
-  stepItems.forEach(function (item) {
-    var button = $('button.step-circle', item);
-    if (!button) return;
-    button.addEventListener('click', function () {
-      if (busy || continueBtn.disabled || payBtn.disabled || !overlay.hidden) return;
-      var target = Number(item.getAttribute('data-step'));
-      if (target === currentStep) return;
-      // ورود به پرداخت همان اعتبارسنجی و به‌روزرسانی خلاصهٔ دکمهٔ ادامه را دارد.
-      if (target === 3 && currentStep === 2) continueBtn.click();
-      else if (target === 2 || (target === 3 && currentStep === 4) ||
-               (target === 4 && confirmationReached && currentStep === 3)) goToStep(target);
-    });
-  });
+  // نوار راهنما: دقیقاً مثل pay-cloth3، مرحله‌های انجام‌شده به صفحهٔ گذشته برمی‌گردند.
+  bindStepper();
 
   $$('[data-back]').forEach(function (button) {
     button.addEventListener('click', function () { goToStep(2); });
@@ -767,7 +863,6 @@
 
   restartBtn.addEventListener('click', function () {
     form.reset();
-    confirmationReached = false;
     clearErrors();
     if (locationSuggest) locationSuggest.reset();
     syncPayOptions();
